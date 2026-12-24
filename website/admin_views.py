@@ -16,7 +16,14 @@ from accounts.admin_views import IsAdminMixin
 from accounts.models import CustomUser
 from cms.models import Page
 from resources.models import ResourceItem
-from website.models import ContactMessage, Partner, EmailSubscriber, FAQ, Testimonial, BlogComment
+from website.models import (
+    ContactMessage,
+    Partner,
+    EmailSubscriber,
+    FAQ,
+    Testimonial,
+    BlogComment,
+)
 from website.forms.admin_comment import AdminBlogCommentForm
 
 
@@ -414,9 +421,8 @@ class AdminBlogCommentListView(IsAdminMixin, ListView):
     paginate_by = 25
 
     def get_queryset(self):
-        qs = (
-            BlogComment.objects.select_related("page", "user", "parent")
-            .order_by("-created_at")
+        qs = BlogComment.objects.select_related("page", "user", "parent").order_by(
+            "-created_at"
         )
         q = self.request.GET.get("q")
         if q:

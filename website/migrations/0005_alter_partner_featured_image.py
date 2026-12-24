@@ -7,14 +7,16 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ('website', '0004_partner'),
+        ("website", "0004_partner"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='partner',
-            name='featured_image',
-            field=models.ImageField(null=True, storage=seo.models.PublicFilesStorageCallable(),
-                                    validators=[validators.presets.validate_image_file]),
+            model_name="partner",
+            name="featured_image",
+            field=models.ImageField(
+                null=True,
+                validators=[validators.presets.validate_image_file],
+            ),
         ),
     ]

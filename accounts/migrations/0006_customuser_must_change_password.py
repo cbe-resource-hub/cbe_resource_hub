@@ -4,15 +4,17 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0005_customuser_favorites'),
+        ("accounts", "0005_customuser_favorites"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='customuser',
-            name='must_change_password',
-            field=models.BooleanField(default=False, help_text='If True, the user is forced to change their password on the next login.'),
+            model_name="customuser",
+            name="must_change_password",
+            field=models.BooleanField(
+                default=False,
+                help_text="If True, the user is forced to change their password on the next login.",
+            ),
         ),
     ]

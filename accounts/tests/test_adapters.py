@@ -33,8 +33,8 @@ from accounts.tests.base import AccountsBaseTestcase
 
 # ── _slugify_username ─────────────────────────────────────────────────────────
 
-class SlugifyUsernameTests(TestCase):
 
+class SlugifyUsernameTests(TestCase):
     def test_simple_email_returns_local_part(self):
         self.assertEqual(_slugify_username("alice@example.com"), "alice")
 
@@ -75,27 +75,39 @@ class SlugifyUsernameTests(TestCase):
 
 # ── _unique_username ──────────────────────────────────────────────────────────
 
-class UniqueUsernameTests(TestCase):
 
+class UniqueUsernameTests(TestCase):
     def test_returns_base_when_no_collision(self):
         result = _unique_username("freshslug")
         self.assertEqual(result, "freshslug")
 
     def test_returns_base1_when_base_taken(self):
-        CustomUser.objects.create_user(email="base@example.com", password="pass", username="base")
+        CustomUser.objects.create_user(
+            email="base@example.com", password="pass", username="base"
+        )
         result = _unique_username("base")
         self.assertEqual(result, "base1")
 
     def test_increments_past_1_when_base1_also_taken(self):
-        CustomUser.objects.create_user(email="c1@example.com", password="pass", username="counter")
-        CustomUser.objects.create_user(email="c2@example.com", password="pass", username="counter1")
+        CustomUser.objects.create_user(
+            email="c1@example.com", password="pass", username="counter"
+        )
+        CustomUser.objects.create_user(
+            email="c2@example.com", password="pass", username="counter1"
+        )
         result = _unique_username("counter")
         self.assertEqual(result, "counter2")
 
     def test_increments_past_2(self):
-        CustomUser.objects.create_user(email="d1@example.com", password="pass", username="dup")
-        CustomUser.objects.create_user(email="d2@example.com", password="pass", username="dup1")
-        CustomUser.objects.create_user(email="d3@example.com", password="pass", username="dup2")
+        CustomUser.objects.create_user(
+            email="d1@example.com", password="pass", username="dup"
+        )
+        CustomUser.objects.create_user(
+            email="d2@example.com", password="pass", username="dup1"
+        )
+        CustomUser.objects.create_user(
+            email="d3@example.com", password="pass", username="dup2"
+        )
         result = _unique_username("dup")
         self.assertEqual(result, "dup3")
 
@@ -116,15 +128,17 @@ class UniqueUsernameTests(TestCase):
         self.assertLessEqual(len(result), 150)
 
     def test_result_is_unique_in_database(self):
-        CustomUser.objects.create_user(email="u1@example.com", password="pass", username="myslug")
+        CustomUser.objects.create_user(
+            email="u1@example.com", password="pass", username="myslug"
+        )
         result = _unique_username("myslug")
         self.assertFalse(CustomUser.objects.filter(username=result).exists())
 
 
 # ── AccountAdapter ────────────────────────────────────────────────────────────
 
-class AccountAdapterPopulateUsernameTests(TestCase):
 
+class AccountAdapterPopulateUsernameTests(TestCase):
     def setUp(self):
         self.adapter = AccountAdapter()
         self.request = RequestFactory().get("/")
@@ -155,7 +169,6 @@ class AccountAdapterPopulateUsernameTests(TestCase):
 
 
 class AccountAdapterSaveUserTests(TestCase):
-
     def setUp(self):
         self.adapter = AccountAdapter()
         self.request = RequestFactory().post("/")
@@ -166,15 +179,19 @@ class AccountAdapterSaveUserTests(TestCase):
         return form
 
     def test_save_user_with_commit_false_does_not_persist(self):
-        form = self._make_form({"email": "commitfalse@example.com", "password1": "pass"})
+        form = self._make_form(
+            {"email": "commitfalse@example.com", "password1": "pass"}
+        )
         # Patch super().save_user to return a bare user instance
         user = CustomUser(email="commitfalse@example.com")
         with patch(
-                "allauth.account.adapter.DefaultAccountAdapter.save_user",
-                return_value=user,
+            "allauth.account.adapter.DefaultAccountAdapter.save_user",
+            return_value=user,
         ):
             result = self.adapter.save_user(self.request, user, form, commit=False)
-        self.assertFalse(CustomUser.objects.filter(email="commitfalse@example.com").exists())
+        self.assertFalse(
+            CustomUser.objects.filter(email="commitfalse@example.com").exists()
+        )
         # Username should still be populated even with commit=False
         self.assertNotEqual(result.username, "")
 
@@ -183,8 +200,8 @@ class AccountAdapterSaveUserTests(TestCase):
         user = CustomUser(email="nousername@example.com", username="")
         form = self._make_form({"email": "nousername@example.com", "password1": "pass"})
         with patch(
-                "allauth.account.adapter.DefaultAccountAdapter.save_user",
-                return_value=user,
+            "allauth.account.adapter.DefaultAccountAdapter.save_user",
+            return_value=user,
         ):
             result = self.adapter.save_user(self.request, user, form, commit=False)
         self.assertNotEqual(result.username, "")
@@ -193,8 +210,8 @@ class AccountAdapterSaveUserTests(TestCase):
 
 # ── SocialAccountAdapter ──────────────────────────────────────────────────────
 
-class SocialAccountAdapterPreSocialLoginTests(AccountsBaseTestcase):
 
+class SocialAccountAdapterPreSocialLoginTests(AccountsBaseTestcase):
     def setUp(self):
         self.adapter = SocialAccountAdapter()
         self.request = RequestFactory().get("/")
@@ -238,7 +255,6 @@ class SocialAccountAdapterPreSocialLoginTests(AccountsBaseTestcase):
 
 
 class SocialAccountAdapterPopulateUserTests(TestCase):
-
     def setUp(self):
         self.adapter = SocialAccountAdapter()
         self.request = RequestFactory().get("/")
@@ -246,7 +262,9 @@ class SocialAccountAdapterPopulateUserTests(TestCase):
     def _make_sociallogin(self):
         return MagicMock()
 
-    def _call_populate(self, data, existing_first="", existing_last="", existing_username=""):
+    def _call_populate(
+        self, data, existing_first="", existing_last="", existing_username=""
+    ):
         sociallogin = self._make_sociallogin()
         user = MagicMock()
         user.first_name = existing_first
@@ -255,8 +273,8 @@ class SocialAccountAdapterPopulateUserTests(TestCase):
         user.email = data.get("email", "")
 
         with patch(
-                "allauth.socialaccount.adapter.DefaultSocialAccountAdapter.populate_user",
-                return_value=user,
+            "allauth.socialaccount.adapter.DefaultSocialAccountAdapter.populate_user",
+            return_value=user,
         ):
             return self.adapter.populate_user(self.request, sociallogin, data)
 

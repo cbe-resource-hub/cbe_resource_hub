@@ -4,11 +4,9 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('website', '0011_alter_partner_logo'),
-        ('website', '0011_blogindexpage_customdocument_customimage_blogpage_and_more'),
+        ("website", "0011_alter_partner_logo"),
+        ("website", "0011_blogindexpage_customdocument_customimage_blogpage_and_more"),
     ]
 
-    operations = [
-    ]
+    operations = []

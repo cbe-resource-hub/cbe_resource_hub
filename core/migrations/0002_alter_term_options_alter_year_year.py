@@ -4,19 +4,20 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0001_initial'),
+        ("core", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='term',
-            options={'ordering': ['-term_number']},
+            name="term",
+            options={"ordering": ["-term_number"]},
         ),
         migrations.AlterField(
-            model_name='year',
-            name='year',
-            field=models.PositiveSmallIntegerField(default=2026, help_text='e.g., 2026', unique=True),
+            model_name="year",
+            name="year",
+            field=models.PositiveSmallIntegerField(
+                default=2026, help_text="e.g., 2026", unique=True
+            ),
         ),
     ]

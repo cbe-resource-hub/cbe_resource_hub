@@ -22,8 +22,8 @@ from seo.tests.base import SEOBaseTestCase
 
 # ── Access Control ─────────────────────────────────────────────────────────────
 
-class SEOAdminAccessControlTests(SEOBaseTestCase):
 
+class SEOAdminAccessControlTests(SEOBaseTestCase):
     def test_anonymous_denied_redirect_list(self):
         r = self.client.get(reverse("management:seo_redirect_list"))
         self.assertIn(r.status_code, [302, 403])
@@ -41,8 +41,8 @@ class SEOAdminAccessControlTests(SEOBaseTestCase):
 
 # ── AdminSlugRedirectListView ──────────────────────────────────────────────────
 
-class AdminSlugRedirectListViewTests(SEOBaseTestCase):
 
+class AdminSlugRedirectListViewTests(SEOBaseTestCase):
     def setUp(self):
         self.login_as_admin()
         self.redir = self.make_redirect("list-old", "list-new")
@@ -78,8 +78,8 @@ class AdminSlugRedirectListViewTests(SEOBaseTestCase):
 
 # ── AdminSlugRedirectCreateView ────────────────────────────────────────────────
 
-class AdminSlugRedirectCreateViewTests(SEOBaseTestCase):
 
+class AdminSlugRedirectCreateViewTests(SEOBaseTestCase):
     def setUp(self):
         self.login_as_admin()
         self.url = reverse("management:seo_redirect_add")
@@ -109,7 +109,10 @@ class AdminSlugRedirectCreateViewTests(SEOBaseTestCase):
         by the model but not included in the form. We verify form-level validity."""
         # Verify form is valid with just old_slug/new_slug
         from seo.forms import SlugRedirectForm
-        form = SlugRedirectForm(data={"old_slug": "create-old", "new_slug": "create-new"})
+
+        form = SlugRedirectForm(
+            data={"old_slug": "create-old", "new_slug": "create-new"}
+        )
         self.assertTrue(form.is_valid())
 
     def test_valid_post_redirects_to_list_when_form_valid(self):
@@ -118,11 +121,15 @@ class AdminSlugRedirectCreateViewTests(SEOBaseTestCase):
         to the create view will raise an IntegrityError unless the view supplies
         those fields. This test documents that limitation."""
         from django.db import IntegrityError
+
         with self.assertRaises(IntegrityError):
-            self.client.post(self.url, data={
-                "old_slug": "redir-old",
-                "new_slug": "redir-new",
-            })
+            self.client.post(
+                self.url,
+                data={
+                    "old_slug": "redir-old",
+                    "new_slug": "redir-new",
+                },
+            )
 
     def test_invalid_post_missing_fields_re_renders(self):
         r = self.client.post(self.url, data={"old_slug": "", "new_slug": ""})
@@ -131,8 +138,8 @@ class AdminSlugRedirectCreateViewTests(SEOBaseTestCase):
 
 # ── AdminSlugRedirectUpdateView ────────────────────────────────────────────────
 
-class AdminSlugRedirectUpdateViewTests(SEOBaseTestCase):
 
+class AdminSlugRedirectUpdateViewTests(SEOBaseTestCase):
     def setUp(self):
         self.login_as_admin()
         self.redir = self.make_redirect("upd-old", "upd-new")
@@ -143,25 +150,33 @@ class AdminSlugRedirectUpdateViewTests(SEOBaseTestCase):
         self.assertEqual(self.client.get(self.url).status_code, 200)
 
     def test_uses_correct_template(self):
-        self.assertTemplateUsed(self.client.get(self.url), "admin/seo/redirect_form.html")
+        self.assertTemplateUsed(
+            self.client.get(self.url), "admin/seo/redirect_form.html"
+        )
 
     def test_valid_post_updates_redirect(self):
-        self.client.post(self.url, data={
-            "old_slug": "upd-old",
-            "new_slug": "upd-newer",
-            "content_type": self.ct.pk,
-            "object_id": self.resource.pk,
-        })
+        self.client.post(
+            self.url,
+            data={
+                "old_slug": "upd-old",
+                "new_slug": "upd-newer",
+                "content_type": self.ct.pk,
+                "object_id": self.resource.pk,
+            },
+        )
         self.redir.refresh_from_db()
         self.assertEqual(self.redir.new_slug, "upd-newer")
 
     def test_valid_post_redirects_to_list(self):
-        r = self.client.post(self.url, data={
-            "old_slug": "upd-old",
-            "new_slug": "upd-final",
-            "content_type": self.ct.pk,
-            "object_id": self.resource.pk,
-        })
+        r = self.client.post(
+            self.url,
+            data={
+                "old_slug": "upd-old",
+                "new_slug": "upd-final",
+                "content_type": self.ct.pk,
+                "object_id": self.resource.pk,
+            },
+        )
         self.assertRedirects(r, reverse("management:seo_redirect_list"))
 
     def test_nonexistent_pk_returns_404(self):
@@ -171,12 +186,14 @@ class AdminSlugRedirectUpdateViewTests(SEOBaseTestCase):
 
 # ── AdminSlugRedirectDeleteView ────────────────────────────────────────────────
 
-class AdminSlugRedirectDeleteViewTests(SEOBaseTestCase):
 
+class AdminSlugRedirectDeleteViewTests(SEOBaseTestCase):
     def setUp(self):
         self.login_as_admin()
         self.redir = self.make_redirect("del-old", "del-new")
-        self.url = reverse("management:seo_redirect_delete", kwargs={"pk": self.redir.pk})
+        self.url = reverse(
+            "management:seo_redirect_delete", kwargs={"pk": self.redir.pk}
+        )
 
     def test_post_deletes_redirect(self):
         self.client.post(self.url)
@@ -199,8 +216,8 @@ class AdminSlugRedirectDeleteViewTests(SEOBaseTestCase):
 
 # ── AdminPagesSEOAuditView ─────────────────────────────────────────────────────
 
-class AdminPagesSEOAuditViewTests(SEOBaseTestCase):
 
+class AdminPagesSEOAuditViewTests(SEOBaseTestCase):
     def setUp(self):
         self.login_as_admin()
 
@@ -248,8 +265,8 @@ class AdminPagesSEOAuditViewTests(SEOBaseTestCase):
 
 # ── AdminResourcesSEOAuditView ─────────────────────────────────────────────────
 
-class AdminResourcesSEOAuditViewTests(SEOBaseTestCase):
 
+class AdminResourcesSEOAuditViewTests(SEOBaseTestCase):
     def setUp(self):
         self.login_as_admin()
 
@@ -269,6 +286,7 @@ class AdminResourcesSEOAuditViewTests(SEOBaseTestCase):
 
     def test_only_shows_resources_with_blank_seo(self):
         from resources.tests.base import make_pdf
+
         # Resource with complete SEO
         complete_res = ResourceItem.objects.create(
             title="SEO Complete Resource",

@@ -16,8 +16,8 @@ from core.tests.base import CoreBaseTestCase
 
 # ── Access Control ─────────────────────────────────────────────────────────────
 
-class CoreAccessControlTests(CoreBaseTestCase):
 
+class CoreAccessControlTests(CoreBaseTestCase):
     def _get(self, name, kwargs=None):
         return self.client.get(reverse(name, kwargs=kwargs))
 
@@ -60,6 +60,7 @@ class CoreAccessControlTests(CoreBaseTestCase):
 
 
 # ── Year CRUD ──────────────────────────────────────────────────────────────────
+
 
 class AdminYearListViewTests(CoreBaseTestCase):
     def setUp(self):
@@ -155,6 +156,7 @@ class AdminYearDeleteViewTests(CoreBaseTestCase):
 
 # ── Term CRUD ──────────────────────────────────────────────────────────────────
 
+
 class AdminTermListViewTests(CoreBaseTestCase):
     def setUp(self):
         self.login_as_admin()
@@ -243,6 +245,7 @@ class AdminTermDeleteViewTests(CoreBaseTestCase):
 
 # ── AcademicSession CRUD ───────────────────────────────────────────────────────
 
+
 class AdminAcademicSessionListViewTests(CoreBaseTestCase):
     def setUp(self):
         self.login_as_admin()
@@ -263,8 +266,9 @@ class AdminAcademicSessionListViewTests(CoreBaseTestCase):
 
     def test_session_appears_in_list(self):
         sessions = list(
-            self.client.get(reverse("management:academic_session_list"))
-            .context["academic_sessions"]
+            self.client.get(reverse("management:academic_session_list")).context[
+                "academic_sessions"
+            ]
         )
         self.assertIn(self.session, sessions)
 
@@ -283,10 +287,13 @@ class AdminAcademicSessionCreateViewTests(CoreBaseTestCase):
         self.assertIn("title", self.client.get(self.url).context)
 
     def test_valid_post_creates_session(self):
-        self.client.post(self.url, data={
-            "current_year": self.new_year.pk,
-            "current_term": self.new_term.pk,
-        })
+        self.client.post(
+            self.url,
+            data={
+                "current_year": self.new_year.pk,
+                "current_term": self.new_term.pk,
+            },
+        )
         self.assertTrue(
             AcademicSession.objects.filter(
                 current_year=self.new_year, current_term=self.new_term
@@ -294,17 +301,23 @@ class AdminAcademicSessionCreateViewTests(CoreBaseTestCase):
         )
 
     def test_valid_post_redirects(self):
-        r = self.client.post(self.url, data={
-            "current_year": self.new_year.pk,
-            "current_term": self.new_term.pk,
-        })
+        r = self.client.post(
+            self.url,
+            data={
+                "current_year": self.new_year.pk,
+                "current_term": self.new_term.pk,
+            },
+        )
         self.assertRedirects(r, reverse("management:academic_session_list"))
 
     def test_duplicate_session_re_renders(self):
-        r = self.client.post(self.url, data={
-            "current_year": self.year.pk,
-            "current_term": self.term.pk,
-        })
+        r = self.client.post(
+            self.url,
+            data={
+                "current_year": self.year.pk,
+                "current_term": self.term.pk,
+            },
+        )
         self.assertEqual(r.status_code, 200)
 
     def test_missing_year_re_renders(self):
@@ -330,19 +343,25 @@ class AdminAcademicSessionUpdateViewTests(CoreBaseTestCase):
 
     def test_valid_post_updates_session(self):
         alt_term = Term.objects.create(term_number=14)
-        self.client.post(self.url, data={
-            "current_year": self.extra_year.pk,
-            "current_term": alt_term.pk,
-        })
+        self.client.post(
+            self.url,
+            data={
+                "current_year": self.extra_year.pk,
+                "current_term": alt_term.pk,
+            },
+        )
         self.target.refresh_from_db()
         self.assertEqual(self.target.current_term, alt_term)
 
     def test_valid_post_redirects(self):
         alt_term = Term.objects.create(term_number=15)
-        r = self.client.post(self.url, data={
-            "current_year": self.extra_year.pk,
-            "current_term": alt_term.pk,
-        })
+        r = self.client.post(
+            self.url,
+            data={
+                "current_year": self.extra_year.pk,
+                "current_term": alt_term.pk,
+            },
+        )
         self.assertRedirects(r, reverse("management:academic_session_list"))
 
     def test_nonexistent_session_returns_404(self):

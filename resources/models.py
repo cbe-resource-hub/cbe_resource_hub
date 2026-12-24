@@ -24,7 +24,7 @@ from django.utils.text import slugify
 from core.fields import SafeHTMLField
 
 from core.models import AcademicSession
-from resources.utils import PublicFilesStorageCallable, file_upload_path
+from resources.utils import file_upload_path
 from seo.models import SEOModel, SlugRedirectMixin
 
 
@@ -146,14 +146,6 @@ class LearningArea(SEOModel, SlugRedirectMixin, models.Model):
         super().save(*args, **kwargs)
 
 
-class ResourcesPublicFilesStorageCallable(PublicFilesStorageCallable):
-    def deconstruct(self):
-        """
-        Allow Django to serialize this for migrations.
-        """
-        return ("resources.models.ResourcesPublicFilesStorageCallable", [], {})
-
-
 class ResourceItemManager(models.Manager):
     def get_queryset(self):
         return (
@@ -213,7 +205,6 @@ class ResourceItem(SEOModel, SlugRedirectMixin, models.Model):
     # --- File Storage (Cloudflare R2 in production) ---
     file = models.FileField(
         upload_to=file_upload_path,
-        storage=ResourcesPublicFilesStorageCallable(),
         max_length=300,
         validators=[
             DeepSignatureValidator(

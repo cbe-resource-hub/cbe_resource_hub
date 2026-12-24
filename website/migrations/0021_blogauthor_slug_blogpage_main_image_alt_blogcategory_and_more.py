@@ -7,51 +7,91 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('website', '0020_blogauthor_telegram_blogauthor_tiktok_and_more'),
+        ("website", "0020_blogauthor_telegram_blogauthor_tiktok_and_more"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='blogauthor',
-            name='slug',
+            model_name="blogauthor",
+            name="slug",
             field=models.SlugField(blank=True, max_length=255, null=True, unique=True),
         ),
         migrations.AddField(
-            model_name='blogpage',
-            name='main_image_alt',
-            field=models.CharField(blank=True, help_text='Alt text for the main image (SEO optimization).', max_length=255),
+            model_name="blogpage",
+            name="main_image_alt",
+            field=models.CharField(
+                blank=True,
+                help_text="Alt text for the main image (SEO optimization).",
+                max_length=255,
+            ),
         ),
         migrations.CreateModel(
-            name='BlogCategory',
+            name="BlogCategory",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=255)),
-                ('slug', models.SlugField(max_length=255, unique=True)),
-                ('icon', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to='website.customimage')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=255)),
+                ("slug", models.SlugField(max_length=255, unique=True)),
+                (
+                    "icon",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="+",
+                        to="website.customimage",
+                    ),
+                ),
             ],
             options={
-                'verbose_name_plural': 'Blog Categories',
+                "verbose_name_plural": "Blog Categories",
             },
         ),
         migrations.AddField(
-            model_name='blogpage',
-            name='categories',
-            field=modelcluster.fields.ParentalManyToManyField(blank=True, to='website.blogcategory'),
+            model_name="blogpage",
+            name="categories",
+            field=modelcluster.fields.ParentalManyToManyField(
+                blank=True, to="website.blogcategory"
+            ),
         ),
         migrations.CreateModel(
-            name='BlogPageFAQ',
+            name="BlogPageFAQ",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('sort_order', models.IntegerField(blank=True, editable=False, null=True)),
-                ('question', models.CharField(max_length=255)),
-                ('answer', wagtail.fields.RichTextField()),
-                ('page', modelcluster.fields.ParentalKey(on_delete=django.db.models.deletion.CASCADE, related_name='faqs', to='website.blogpage')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "sort_order",
+                    models.IntegerField(blank=True, editable=False, null=True),
+                ),
+                ("question", models.CharField(max_length=255)),
+                ("answer", wagtail.fields.RichTextField()),
+                (
+                    "page",
+                    modelcluster.fields.ParentalKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="faqs",
+                        to="website.blogpage",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['sort_order'],
-                'abstract': False,
+                "ordering": ["sort_order"],
+                "abstract": False,
             },
         ),
     ]

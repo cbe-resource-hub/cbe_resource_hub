@@ -1,5 +1,11 @@
 {% extends "admin/base_admin.html" %}
+{% load static %}
 {% block title %}Contact Messages{% endblock %}
+
+{% block extra_head %}
+    <link href="{% static 'css/custom-datatables-styles.css' %}" rel="stylesheet">
+    <link href="{% static 'css/simple-datatables.min.css' %}" rel="stylesheet">
+{% endblock extra_head %}
 
 {% block admin_content %}
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -128,21 +134,28 @@
             </table>
         </div>
 
-        {% if is_paginated %}
-            <div class="mt-6 flex items-center justify-center gap-2">
-                {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}"
-                       class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white border border-white/10 text-sm">&laquo;
-                        Prev</a>
-                {% endif %}
-                <span class="text-white/40 text-sm">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}"
-                       class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white border border-white/10 text-sm">Next
-                        &raquo;</a>
-                {% endif %}
-            </div>
-        {% endif %}
+  {% include "admin/partials/pagination.html" with page_obj=page_obj %}
 
     </div>
 {% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/simple-datatables.min.js' %}" defer></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Find elements wrapped in the Datatable pattern or with a specific ID.
+        // Easiest is to target `#dataTable` or `.datatable`
+        const table = document.querySelector("#dataTable");
+        if (table) {
+            new simpleDatatables.DataTable(table, {
+                searchable: true,
+                fixedHeight: false,
+                perPage: 15,
+                perPageSelect: [15, 30, 50, 100],
+            });
+        }
+      });
+</script>
+
+{% endblock extra_scripts %}

@@ -12,6 +12,7 @@ from .models import CustomUser
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     """Authenticated user dashboard — overview of account + recent activity."""
+
     template_name = "accounts/dashboard.html"
 
     def get_context_data(self, **kwargs):
@@ -20,8 +21,11 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
         # Resources uploaded by this user (vendor context)
         from resources.models import ResourceItem
+
         context["my_resources"] = (
-            ResourceItem.objects.select_related("grade", "grade__level", "learning_area")
+            ResourceItem.objects.select_related(
+                "grade", "grade__level", "learning_area"
+            )
             .filter(vendor=user)
             .order_by("-created_at")[:10]
         )
@@ -30,6 +34,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         # Allauth email verification status
         try:
             from allauth.account.models import EmailAddress
+
             context["email_verified"] = EmailAddress.objects.filter(
                 user=user, verified=True
             ).exists()
@@ -37,9 +42,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             context["email_verified"] = False
 
         # User's favorites
-        context["my_favorites"] = (
-            user.favorites.all()[:10]
-        )
+        context["my_favorites"] = user.favorites.all()[:10]
         context["my_favorites_count"] = user.favorites.count()
 
         return context
@@ -47,6 +50,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
 class ProfileView(LoginRequiredMixin, UpdateView):
     """Edit own profile — name + phone number."""
+
     model = CustomUser
     form_class = ProfileForm
     template_name = "accounts/profile.html"
@@ -65,8 +69,9 @@ class BecomeVendorView(LoginRequiredMixin, View):
     Allows a standard user to become a vendor.
     Only users with role == USER can upgrade themselves to VENDOR.
     """
+
     http_method_names = [
-        'post',
+        "post",
     ]
 
     def post(self, request, *args, **kwargs):
@@ -75,7 +80,10 @@ class BecomeVendorView(LoginRequiredMixin, View):
             user.role = CustomUser.Role.VENDOR
             user.is_vendor = True
             user.save(update_fields=["role", "is_vendor"])
-            messages.success(request, "You are now a Content Creator! You can start uploading resources.")
+            messages.success(
+                request,
+                "You are now a Content Creator! You can start uploading resources.",
+            )
         elif user.role == CustomUser.Role.ADMIN or user.is_superuser or user.is_staff:
             messages.warning(request, "Admins inherently have creator privileges.")
         else:

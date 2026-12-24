@@ -3,10 +3,10 @@ from files.models import File
 
 
 class Command(BaseCommand):
-    help = 'Calculate file hashes for all files without hashes'
+    help = "Calculate file hashes for all files without hashes"
 
     def handle(self, *args, **options):
-        files = File.objects.filter(file_hash='')
+        files = File.objects.filter(file_hash="")
         total = files.count()
 
         if total == 0:
@@ -22,7 +22,7 @@ class Command(BaseCommand):
             try:
                 self.stdout.write(f"[{i}/{total}] {file_obj.title}")
                 file_obj._calculate_file_hash()
-                file_obj.save(update_fields=['file_hash'])
+                file_obj.save(update_fields=["file_hash"])
                 success += 1
             except Exception as e:
                 failed += 1
@@ -31,8 +31,5 @@ class Command(BaseCommand):
                 )
 
         self.stdout.write(
-            self.style.SUCCESS(
-                f"\nCompleted! Success: {success}, Failed: {failed}"
-            )
+            self.style.SUCCESS(f"\nCompleted! Success: {success}, Failed: {failed}")
         )
-

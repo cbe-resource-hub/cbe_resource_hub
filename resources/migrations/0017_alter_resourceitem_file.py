@@ -7,15 +7,35 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('resources', '0016_alter_resourceitem_file'),
+        ("resources", "0016_alter_resourceitem_file"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='resourceitem',
-            name='file',
-            field=models.FileField(max_length=300, storage=resources.models.ResourcesPublicFilesStorageCallable(), upload_to=resources.utils.file_upload_path, validators=[validators.core.DeepSignatureValidator(allowed_mimetypes=['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.oasis.opendocument.text', 'application/vnd.oasis.opendocument.spreadsheet', 'application/vnd.oasis.opendocument.presentation', 'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint', 'application/rtf', 'application/epub+zip'])]),
+            model_name="resourceitem",
+            name="file",
+            field=models.FileField(
+                max_length=300,
+                upload_to=resources.utils.file_upload_path,
+                validators=[
+                    validators.core.DeepSignatureValidator(
+                        allowed_mimetypes=[
+                            "application/pdf",
+                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                            "application/vnd.oasis.opendocument.text",
+                            "application/vnd.oasis.opendocument.spreadsheet",
+                            "application/vnd.oasis.opendocument.presentation",
+                            "application/msword",
+                            "application/vnd.ms-excel",
+                            "application/vnd.ms-powerpoint",
+                            "application/rtf",
+                            "application/epub+zip",
+                        ]
+                    )
+                ],
+            ),
         ),
     ]

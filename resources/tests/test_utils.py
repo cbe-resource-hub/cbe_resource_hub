@@ -4,7 +4,6 @@ resources/tests/test_utils.py
 Tests for resources/utils.py:
   - file_upload_path: generates path with grade, resource_type, year, month
   - file_upload_path: handles missing extension gracefully
-  - PublicFilesStorageCallable: returns FileSystemStorage in test context
   - get_year_and_month_from_created_at_datetime: returns correct tuple
 """
 
@@ -15,14 +14,12 @@ from django.core.files.storage import FileSystemStorage
 from django.test import TestCase
 
 from resources.utils import (
-    PublicFilesStorageCallable,
     file_upload_path,
     get_year_and_month_from_created_at_datetime,
 )
 
 
 class GetYearAndMonthTests(TestCase):
-
     def test_returns_correct_year(self):
         dt = datetime(2025, 7, 15)
         year, month = get_year_and_month_from_created_at_datetime(dt)
@@ -41,7 +38,6 @@ class GetYearAndMonthTests(TestCase):
 
 
 class FileUploadPathTests(TestCase):
-
     def _instance(self, title="My Resource", resource_type="notes", grade="grade-1"):
         instance = MagicMock()
         instance.title = title
@@ -72,6 +68,7 @@ class FileUploadPathTests(TestCase):
 
     def test_path_contains_uuid(self):
         import re
+
         path = file_upload_path(self._instance(), "report.pdf")
         # UUID pattern in filename
         self.assertRegex(path, r"[0-9a-f\-]{36}")
@@ -91,11 +88,3 @@ class FileUploadPathTests(TestCase):
         instance.resource_type = None
         path = file_upload_path(instance, "file.pdf")
         self.assertIsNotNone(path)
-
-
-class PublicFilesStorageCallableTests(TestCase):
-
-    def test_returns_filesystem_storage_in_tests(self):
-        """In test context pytest is in sys.modules → FileSystemStorage used."""
-        storage = PublicFilesStorageCallable()()
-        self.assertIsInstance(storage, FileSystemStorage)

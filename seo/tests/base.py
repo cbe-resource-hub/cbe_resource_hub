@@ -16,7 +16,10 @@ from seo.models import SlugRedirect
 
 def make_pdf(name="seo_test.pdf"):
     from django.core.files.uploadedfile import SimpleUploadedFile
-    return SimpleUploadedFile(name, b"%PDF-1.4 seo test", content_type="application/pdf")
+
+    return SimpleUploadedFile(
+        name, b"%PDF-1.4 seo test", content_type="application/pdf"
+    )
 
 
 class SEOBaseTestCase(TestCase):
@@ -62,6 +65,7 @@ class SEOBaseTestCase(TestCase):
     @classmethod
     def make_redirect(cls, old_slug="old-slug", new_slug="new-slug"):
         from django.contrib.contenttypes.models import ContentType
+
         ct = ContentType.objects.get_for_model(ResourceItem)
         return SlugRedirect.objects.create(
             content_type=ct,

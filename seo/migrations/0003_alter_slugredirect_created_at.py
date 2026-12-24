@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('seo', '0002_slugredirect_updated_at_and_more'),
+        ("seo", "0002_slugredirect_updated_at_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='slugredirect',
-            name='created_at',
+            model_name="slugredirect",
+            name="created_at",
             field=models.DateTimeField(auto_now_add=True),
         ),
     ]

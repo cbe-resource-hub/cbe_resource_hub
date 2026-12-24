@@ -2,6 +2,7 @@
 Integration tests for complete workflows.
 Tests end-to-end scenarios and complex interactions.
 """
+
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
@@ -18,15 +19,11 @@ class TestFileUploadWorkflow(TestCase):
         """Should complete full workflow for image upload."""
         # 1. Create file
         png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(width=200, height=150),
-            'image/png'
+            FileFixtures.create_valid_png(width=200, height=150), "image/png"
         )
 
         # 2. Save file
-        file_obj = File.objects.create(
-            title="Complete Workflow Test",
-            file=png_file
-        )
+        file_obj = File.objects.create(title="Complete Workflow Test", file=png_file)
 
         # 3. Verify all metadata extracted
         self.assertIsNotNone(file_obj.pk)
@@ -48,16 +45,10 @@ class TestFileUploadWorkflow(TestCase):
     def test_upload_video_complete_workflow(self):
         """Should complete full workflow for video upload."""
         # 1. Create file
-        mp4_file = create_uploaded_file(
-            FileFixtures.create_valid_mp4(),
-            'video/mp4'
-        )
+        mp4_file = create_uploaded_file(FileFixtures.create_valid_mp4(), "video/mp4")
 
         # 2. Save file
-        file_obj = File.objects.create(
-            title="Video Workflow",
-            file=mp4_file
-        )
+        file_obj = File.objects.create(title="Video Workflow", file=mp4_file)
 
         # 3. Verify metadata
         self.assertEqual(file_obj.file_category, "video")
@@ -71,10 +62,10 @@ class TestFileUploadWorkflow(TestCase):
     def test_upload_multiple_files_batch(self):
         """Should handle batch upload of multiple files."""
         files_to_create = [
-            ("Image 1", FileFixtures.create_valid_png(), 'image/png'),
-            ("Image 2", FileFixtures.create_valid_jpeg(), 'image/jpeg'),
-            ("Video 1", FileFixtures.create_valid_mp4(), 'video/mp4'),
-            ("Document 1", FileFixtures.create_pdf(), 'application/pdf'),
+            ("Image 1", FileFixtures.create_valid_png(), "image/png"),
+            ("Image 2", FileFixtures.create_valid_jpeg(), "image/jpeg"),
+            ("Video 1", FileFixtures.create_valid_mp4(), "video/mp4"),
+            ("Document 1", FileFixtures.create_pdf(), "application/pdf"),
         ]
 
         created_files = []
@@ -88,9 +79,9 @@ class TestFileUploadWorkflow(TestCase):
 
         # Verify correct categories
         categories = [f.file_category for f in created_files]
-        self.assertIn('image', categories)
-        self.assertIn('video', categories)
-        self.assertIn('document', categories)
+        self.assertIn("image", categories)
+        self.assertIn("video", categories)
+        self.assertIn("document", categories)
 
     def test_upload_with_validation_failure(self):
         """Should reject invalid files via clean()."""
@@ -99,14 +90,12 @@ class TestFileUploadWorkflow(TestCase):
 
         # Create an oversized file
         buffer = BytesIO()
-        buffer.write(b'\xff\xd8\xff\xe0')  # JPEG header
-        buffer.write(b'\x00' * (2 * 1024 * 1024))  # 2MB
+        buffer.write(b"\xff\xd8\xff\xe0")  # JPEG header
+        buffer.write(b"\x00" * (2 * 1024 * 1024))  # 2MB
         buffer.seek(0)
 
         large_file = SimpleUploadedFile(
-            "large.jpg",
-            buffer.read(),
-            content_type='image/jpeg'
+            "large.jpg", buffer.read(), content_type="image/jpeg"
         )
 
         file_obj = File(title="Too Large", file=large_file)
@@ -127,8 +116,7 @@ class TestFileDeduplication(TestCase):
         png_buffer.seek(0)
 
         file1 = File.objects.create(
-            title="Original",
-            file=create_uploaded_file(png_buffer, 'image/png')
+            title="Original", file=create_uploaded_file(png_buffer, "image/png")
         )
         file1._calculate_file_hash()
         file1.save()
@@ -137,9 +125,8 @@ class TestFileDeduplication(TestCase):
         file2 = File(
             title="Duplicate",
             file=create_uploaded_file(
-                FileFixtures.create_valid_png(width=50, height=50),
-                'image/png'
-            )
+                FileFixtures.create_valid_png(width=50, height=50), "image/png"
+            ),
         )
         file2._calculate_file_hash()
 
@@ -154,10 +141,7 @@ class TestFileDeduplication(TestCase):
         # Create file
         file1 = File.objects.create(
             title="PNG",
-            file=create_uploaded_file(
-                FileFixtures.create_valid_png(),
-                'image/png'
-            )
+            file=create_uploaded_file(FileFixtures.create_valid_png(), "image/png"),
         )
         file1._calculate_file_hash()
         file1.save()
@@ -165,10 +149,7 @@ class TestFileDeduplication(TestCase):
         # Create different file
         file2 = File(
             title="JPEG",
-            file=create_uploaded_file(
-                FileFixtures.create_valid_jpeg(),
-                'image/jpeg'
-            )
+            file=create_uploaded_file(FileFixtures.create_valid_jpeg(), "image/jpeg"),
         )
         file2._calculate_file_hash()
 
@@ -191,8 +172,8 @@ class TestConcurrentUploads(TransactionTestCase):
                 title=f"Concurrent {i}",
                 file=create_uploaded_file(
                     FileFixtures.create_valid_png(width=10 + i, height=10 + i),
-                    'image/png'
-                )
+                    "image/png",
+                ),
             )
             for i in range(5)
         ]
@@ -215,15 +196,12 @@ class TestErrorRecovery(TestCase):
     def test_save_with_storage_error(self):
         """Should handle storage errors gracefully."""
         # This test verifies that storage errors don't crash the app
-        png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(),
-            'image/png'
-        )
+        png_file = create_uploaded_file(FileFixtures.create_valid_png(), "image/png")
 
         # In test environment, file save might succeed despite mock
         # because of how Django's test storage works
         # The important thing is that it doesn't crash
-        with patch('django.core.files.storage.Storage.save') as mock_save:
+        with patch("django.core.files.storage.Storage.save") as mock_save:
             mock_save.side_effect = Exception("Storage error")
 
             # Attempt save - in production this would fail
@@ -242,14 +220,11 @@ class TestErrorRecovery(TestCase):
     def test_delete_with_storage_error(self):
         """Should handle deletion errors gracefully."""
         # Create file first
-        png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(),
-            'image/png'
-        )
+        png_file = create_uploaded_file(FileFixtures.create_valid_png(), "image/png")
         file_obj = File.objects.create(title="Delete Test", file=png_file)
 
         # Mock storage error on delete
-        with patch('django.core.files.storage.FileSystemStorage.delete') as mock_delete:
+        with patch("django.core.files.storage.FileSystemStorage.delete") as mock_delete:
             mock_delete.side_effect = Exception("Delete error")
 
             # Should still delete from database
@@ -265,18 +240,16 @@ class TestErrorRecovery(TestCase):
         """Should handle metadata extraction errors gracefully."""
         # Create a corrupted image file
         from io import BytesIO
+
         buffer = BytesIO()
-        buffer.write(b'\x89\x50\x4e\x47\x0d\x0a\x1a\x0a')  # PNG header
-        buffer.write(b'\x00' * 100)  # Invalid data
+        buffer.write(b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a")  # PNG header
+        buffer.write(b"\x00" * 100)  # Invalid data
         buffer.seek(0)
-        buffer.name = 'corrupted.png'
+        buffer.name = "corrupted.png"
 
         from django.core.files.uploadedfile import SimpleUploadedFile
-        corrupted_file = SimpleUploadedFile(
-            "corrupted.png",
-            buffer.read(),
-            "image/png"
-        )
+
+        corrupted_file = SimpleUploadedFile("corrupted.png", buffer.read(), "image/png")
 
         # Should save without crashing
         file_obj = File(title="Corrupted", file=corrupted_file)
@@ -299,8 +272,7 @@ class TestFileQueryOptimization(TestCase):
         # Create multiple files
         for i in range(10):
             png_file = create_uploaded_file(
-                FileFixtures.create_valid_png(),
-                'image/png'
+                FileFixtures.create_valid_png(), "image/png"
             )
             File.objects.create(title=f"Test {i}", file=png_file)
 
@@ -318,14 +290,14 @@ class TestFileQueryOptimization(TestCase):
     def test_filter_by_category(self):
         """Should efficiently filter by category."""
         with self.assertNumQueries(1):
-            images = list(File.objects.filter(file_category='image'))
+            images = list(File.objects.filter(file_category="image"))
 
             self.assertGreater(len(images), 0)
 
     def test_ordered_by_created(self):
         """Should efficiently order by created date."""
         with self.assertNumQueries(1):
-            recent_files = list(File.objects.order_by('-created')[:5])
+            recent_files = list(File.objects.order_by("-created")[:5])
 
             self.assertEqual(len(recent_files), 5)
 
@@ -336,8 +308,7 @@ class TestFileMetadataConsistency(TestCase):
     def test_metadata_persists_after_save(self):
         """Metadata should persist after save."""
         png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(width=123, height=456),
-            'image/png'
+            FileFixtures.create_valid_png(width=123, height=456), "image/png"
         )
 
         file_obj = File.objects.create(title="Persist Test", file=png_file)
@@ -360,10 +331,7 @@ class TestFileMetadataConsistency(TestCase):
 
     def test_regenerate_metadata_updates_correctly(self):
         """Regenerating metadata should update all fields."""
-        png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(),
-            'image/png'
-        )
+        png_file = create_uploaded_file(FileFixtures.create_valid_png(), "image/png")
 
         file_obj = File.objects.create(title="Regenerate Test", file=png_file)
 
@@ -371,7 +339,7 @@ class TestFileMetadataConsistency(TestCase):
         file_obj.width = None
         file_obj.height = None
         file_obj.mime_type = "wrong/type"
-        file_obj.save(update_fields=['width', 'height', 'mime_type'])
+        file_obj.save(update_fields=["width", "height", "mime_type"])
 
         # Regenerate
         file_obj._extract_metadata()
@@ -411,7 +379,7 @@ class TestEdgeCaseScenarios(TestCase):
 
         file_obj = File.objects.create(
             title="Test",
-            file=SimpleUploadedFile("my.test.file.name.png", content, "image/png")
+            file=SimpleUploadedFile("my.test.file.name.png", content, "image/png"),
         )
 
         # Should extract correct extension
@@ -428,7 +396,7 @@ class TestEdgeCaseScenarios(TestCase):
 
         file_obj = File.objects.create(
             title="Long Filename Test",
-            file=SimpleUploadedFile(long_filename, content, "image/png")
+            file=SimpleUploadedFile(long_filename, content, "image/png"),
         )
 
         # Should handle gracefully

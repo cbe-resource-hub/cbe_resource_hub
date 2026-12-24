@@ -62,7 +62,9 @@ class InstalledAppsTests(TestCase):
 
     def test_no_duplicates_in_installed_apps(self):
         apps = settings.INSTALLED_APPS
-        self.assertEqual(len(apps), len(set(apps)), "Duplicate entries in INSTALLED_APPS")
+        self.assertEqual(
+            len(apps), len(set(apps)), "Duplicate entries in INSTALLED_APPS"
+        )
 
     def test_django_core_apps_present(self):
         for app in self.REQUIRED_DJANGO_APPS:
@@ -70,7 +72,9 @@ class InstalledAppsTests(TestCase):
 
     def test_third_party_apps_present(self):
         for app in self.REQUIRED_THIRD_PARTY:
-            self.assertIn(app, settings.INSTALLED_APPS, f"Missing third-party app: {app}")
+            self.assertIn(
+                app, settings.INSTALLED_APPS, f"Missing third-party app: {app}"
+            )
 
     def test_project_apps_present(self):
         for app in self.REQUIRED_MY_APPS:
@@ -86,19 +90,28 @@ class MiddlewareTests(TestCase):
     """Middleware stack is correctly ordered."""
 
     def test_security_middleware_present(self):
-        self.assertIn("django.middleware.security.SecurityMiddleware", settings.MIDDLEWARE)
+        self.assertIn(
+            "django.middleware.security.SecurityMiddleware", settings.MIDDLEWARE
+        )
 
     def test_session_middleware_present(self):
-        self.assertIn("django.contrib.sessions.middleware.SessionMiddleware", settings.MIDDLEWARE)
+        self.assertIn(
+            "django.contrib.sessions.middleware.SessionMiddleware", settings.MIDDLEWARE
+        )
 
     def test_csrf_middleware_present(self):
         self.assertIn("django.middleware.csrf.CsrfViewMiddleware", settings.MIDDLEWARE)
 
     def test_auth_middleware_present(self):
-        self.assertIn("django.contrib.auth.middleware.AuthenticationMiddleware", settings.MIDDLEWARE)
+        self.assertIn(
+            "django.contrib.auth.middleware.AuthenticationMiddleware",
+            settings.MIDDLEWARE,
+        )
 
     def test_message_middleware_present(self):
-        self.assertIn("django.contrib.messages.middleware.MessageMiddleware", settings.MIDDLEWARE)
+        self.assertIn(
+            "django.contrib.messages.middleware.MessageMiddleware", settings.MIDDLEWARE
+        )
 
     def test_axes_middleware_present(self):
         self.assertIn("axes.middleware.AxesMiddleware", settings.MIDDLEWARE)
@@ -107,7 +120,9 @@ class MiddlewareTests(TestCase):
         self.assertIn("seo.middleware.SlugRedirectMiddleware", settings.MIDDLEWARE)
 
     def test_allauth_middleware_present(self):
-        self.assertIn("allauth.account.middleware.AccountMiddleware", settings.MIDDLEWARE)
+        self.assertIn(
+            "allauth.account.middleware.AccountMiddleware", settings.MIDDLEWARE
+        )
 
     def test_gzip_middleware_present(self):
         self.assertIn("django.middleware.gzip.GZipMiddleware", settings.MIDDLEWARE)
@@ -148,25 +163,21 @@ class CacheTests(TestCase):
     def test_default_cache_exists(self):
         self.assertIn("default", settings.CACHES)
 
-    def test_redis_backend_configured(self):
-        backend = settings.CACHES["default"]["BACKEND"]
-        self.assertIn("redis", backend.lower())
-
-    def test_cache_key_prefix_set(self):
-        self.assertEqual(settings.CACHES["default"].get("KEY_PREFIX"), "cbe")
-
-    def test_cache_timeout_set(self):
-        self.assertIn("TIMEOUT", settings.CACHES["default"])
-        self.assertGreater(settings.CACHES["default"]["TIMEOUT"], 0)
-
     def test_session_engine_uses_cached_db(self):
-        self.assertEqual(settings.SESSION_ENGINE, "django.contrib.sessions.backends.cached_db")
+        self.assertEqual(
+            settings.SESSION_ENGINE, "django.contrib.sessions.backends.cached_db"
+        )
 
 
 class StorageTests(TestCase):
     """Storage backends are all defined and use filesystem in testing."""
 
-    REQUIRED_STORAGES = ["default", "staticfiles", "public_files", "protected", "dbbackup"]
+    REQUIRED_STORAGES = [
+        "default",
+        "staticfiles",
+        "protected",
+        "dbbackup",
+    ]
 
     def test_all_storages_defined(self):
         for key in self.REQUIRED_STORAGES:
@@ -174,10 +185,6 @@ class StorageTests(TestCase):
 
     def test_default_storage_uses_filesystem_in_testing(self):
         backend = settings.STORAGES["default"]["BACKEND"]
-        self.assertIn("FileSystemStorage", backend)
-
-    def test_public_files_uses_filesystem_in_testing(self):
-        backend = settings.STORAGES["public_files"]["BACKEND"]
         self.assertIn("FileSystemStorage", backend)
 
     def test_staticfiles_storage_defined(self):
@@ -204,14 +211,21 @@ class AuthenticationTests(TestCase):
         self.assertEqual(settings.LOGOUT_REDIRECT_URL, "/")
 
     def test_axes_backend_in_auth_backends(self):
-        self.assertIn("axes.backends.AxesStandaloneBackend", settings.AUTHENTICATION_BACKENDS)
+        self.assertIn(
+            "axes.backends.AxesStandaloneBackend", settings.AUTHENTICATION_BACKENDS
+        )
 
     def test_django_model_backend_in_auth_backends(self):
-        self.assertIn("django.contrib.auth.backends.ModelBackend", settings.AUTHENTICATION_BACKENDS)
+        self.assertIn(
+            "django.contrib.auth.backends.ModelBackend",
+            settings.AUTHENTICATION_BACKENDS,
+        )
 
     def test_allauth_backend_in_auth_backends(self):
-        self.assertIn("allauth.account.auth_backends.AuthenticationBackend",
-                      settings.AUTHENTICATION_BACKENDS)
+        self.assertIn(
+            "allauth.account.auth_backends.AuthenticationBackend",
+            settings.AUTHENTICATION_BACKENDS,
+        )
 
     def test_axes_backend_first(self):
         """Axes must be first so it can block before any auth check."""
@@ -223,7 +237,9 @@ class AuthenticationTests(TestCase):
 
     def test_minimum_length_validator_present(self):
         names = [v["NAME"] for v in settings.AUTH_PASSWORD_VALIDATORS]
-        self.assertIn("django.contrib.auth.password_validation.MinimumLengthValidator", names)
+        self.assertIn(
+            "django.contrib.auth.password_validation.MinimumLengthValidator", names
+        )
 
 
 class AllauthTests(TestCase):
@@ -242,7 +258,9 @@ class AllauthTests(TestCase):
         self.assertEqual(settings.ACCOUNT_ADAPTER, "accounts.adapters.AccountAdapter")
 
     def test_social_account_adapter_set(self):
-        self.assertEqual(settings.SOCIALACCOUNT_ADAPTER, "accounts.adapters.SocialAccountAdapter")
+        self.assertEqual(
+            settings.SOCIALACCOUNT_ADAPTER, "accounts.adapters.SocialAccountAdapter"
+        )
 
 
 class AxesTests(TestCase):
@@ -253,6 +271,7 @@ class AxesTests(TestCase):
 
     def test_cooloff_time_set(self):
         from datetime import timedelta
+
         self.assertIsInstance(settings.AXES_COOLOFF_TIME, timedelta)
         self.assertGreater(settings.AXES_COOLOFF_TIME.total_seconds(), 0)
 
@@ -382,15 +401,6 @@ class LoggingTests(TestCase):
 
     def test_django_logger_present(self):
         self.assertIn("django", settings.LOGGING["loggers"])
-
-    def test_accounts_logger_present(self):
-        self.assertIn("accounts", settings.LOGGING["loggers"])
-
-    def test_celery_logger_present(self):
-        self.assertIn("celery", settings.LOGGING["loggers"])
-
-    def test_resources_logger_present(self):
-        self.assertIn("resources", settings.LOGGING["loggers"])
 
 
 class RateLimitingTests(TestCase):

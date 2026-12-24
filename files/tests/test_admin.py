@@ -2,6 +2,7 @@
 Unit tests for Django admin interface.
 Tests admin display, actions, and functionality.
 """
+
 from urllib.parse import urlparse
 
 from django.test import TestCase, RequestFactory, override_settings
@@ -35,29 +36,15 @@ class TestFileAdmin(TestCase):
 
         # Create test user
         self.user = User.objects.create_superuser(
-            username='admin',
-            email='admin@test.com',
-            password='password123'
+            username="admin", email="admin@test.com", password="password123"
         )
 
         # Create test files
-        png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(),
-            'image/png'
-        )
-        self.image_file = File.objects.create(
-            title="Test Image",
-            file=png_file
-        )
+        png_file = create_uploaded_file(FileFixtures.create_valid_png(), "image/png")
+        self.image_file = File.objects.create(title="Test Image", file=png_file)
 
-        mp4_file = create_uploaded_file(
-            FileFixtures.create_valid_mp4(),
-            'video/mp4'
-        )
-        self.video_file = File.objects.create(
-            title="Test Video",
-            file=mp4_file
-        )
+        mp4_file = create_uploaded_file(FileFixtures.create_valid_mp4(), "video/mp4")
+        self.video_file = File.objects.create(title="Test Video", file=mp4_file)
 
     def test_list_display(self):
         """Should have correct list_display fields."""
@@ -78,7 +65,7 @@ class TestFileAdmin(TestCase):
         """Should display thumbnail for image files."""
         thumbnail_html = self.admin.thumbnail(self.image_file)
 
-        self.assertIn('<img', thumbnail_html)
+        self.assertIn("<img", thumbnail_html)
 
         # Extract actual URL from file
         actual_url = self.image_file.url
@@ -86,14 +73,14 @@ class TestFileAdmin(TestCase):
         base_url = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
 
         # HTML will have &amp; instead of &, so check base path
-        self.assertIn(parsed.path.split('?')[0], thumbnail_html)
+        self.assertIn(parsed.path.split("?")[0], thumbnail_html)
 
     def test_thumbnail_for_video(self):
         """Should display play icon for video files."""
         thumbnail_html = self.admin.thumbnail(self.video_file)
 
         # Should show some indicator for video
-        self.assertIn('▶', thumbnail_html)
+        self.assertIn("▶", thumbnail_html)
 
     def test_thumbnail_for_no_file(self):
         """Should handle files without actual file."""
@@ -106,19 +93,19 @@ class TestFileAdmin(TestCase):
         """Should display image preview."""
         preview_html = self.admin.preview(self.image_file)
 
-        self.assertIn('<img', preview_html)
+        self.assertIn("<img", preview_html)
 
         # Check for key elements that should be present
-        self.assertIn('style=', preview_html)
-        self.assertIn('100×100', preview_html)  # Dimensions check
-        self.assertIn(str(self.image_file.size), preview_html.replace(',', ''))
+        self.assertIn("style=", preview_html)
+        self.assertIn("100×100", preview_html)  # Dimensions check
+        self.assertIn(str(self.image_file.size), preview_html.replace(",", ""))
 
     def test_preview_for_video(self):
         """Should display video player."""
         preview_html = self.admin.preview(self.video_file)
 
-        self.assertIn('<video', preview_html)
-        self.assertIn('controls', preview_html)
+        self.assertIn("<video", preview_html)
+        self.assertIn("controls", preview_html)
         self.assertIn(self.video_file.mime_type, preview_html)
 
     def test_dimensions_display(self):
@@ -137,44 +124,44 @@ class TestFileAdmin(TestCase):
         """Should show 'Exists' for existing files."""
         status_html = self.admin.file_status(self.image_file)
 
-        self.assertIn('Exists', status_html)
-        self.assertIn('green', status_html)
+        self.assertIn("Exists", status_html)
+        self.assertIn("green", status_html)
 
-    @patch.object(File, 'file_exists')
+    @patch.object(File, "file_exists")
     def test_file_status_missing(self, mock_exists):
         """Should show 'Missing' for missing files."""
         mock_exists.return_value = False
 
         status_html = self.admin.file_status(self.image_file)
 
-        self.assertIn('Missing', status_html)
-        self.assertIn('red', status_html)
+        self.assertIn("Missing", status_html)
+        self.assertIn("red", status_html)
 
     def test_readonly_fields(self):
         """Should have correct readonly fields."""
         readonly = self.admin.readonly_fields
 
-        self.assertIn('preview', readonly)
-        self.assertIn('mime_type', readonly)
-        self.assertIn('file_category', readonly)
-        self.assertIn('size', readonly)
-        self.assertIn('width', readonly)
-        self.assertIn('height', readonly)
+        self.assertIn("preview", readonly)
+        self.assertIn("mime_type", readonly)
+        self.assertIn("file_category", readonly)
+        self.assertIn("size", readonly)
+        self.assertIn("width", readonly)
+        self.assertIn("height", readonly)
 
     def test_search_fields(self):
         """Should have searchable fields."""
         search_fields = self.admin.search_fields
 
-        self.assertIn('title', search_fields)
-        self.assertIn('mime_type', search_fields)
+        self.assertIn("title", search_fields)
+        self.assertIn("mime_type", search_fields)
 
     def test_list_filter(self):
         """Should have filterable fields."""
         list_filter = self.admin.list_filter
 
-        self.assertIn('file_category', list_filter)
-        self.assertIn('mime_type', list_filter)
-        self.assertIn('created', list_filter)
+        self.assertIn("file_category", list_filter)
+        self.assertIn("mime_type", list_filter)
+        self.assertIn("created", list_filter)
 
 
 class TestAdminActions(TestCase):
@@ -187,20 +174,12 @@ class TestAdminActions(TestCase):
         self.factory = RequestFactory()
 
         self.user = User.objects.create_superuser(
-            username='admin',
-            email='admin@test.com',
-            password='password123'
+            username="admin", email="admin@test.com", password="password123"
         )
 
         # Create test file
-        png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(),
-            'image/png'
-        )
-        self.file_obj = File.objects.create(
-            title="Test",
-            file=png_file
-        )
+        png_file = create_uploaded_file(FileFixtures.create_valid_png(), "image/png")
+        self.file_obj = File.objects.create(title="Test", file=png_file)
 
     def test_check_file_existence_action_exists(self):
         """Should have check_file_existence action."""
@@ -210,7 +189,7 @@ class TestAdminActions(TestCase):
 
         actions = self.admin.get_actions(request)
 
-        self.assertIn('check_file_existence', actions)
+        self.assertIn("check_file_existence", actions)
 
     def test_regenerate_metadata_action_exists(self):
         """Should have regenerate_metadata action."""
@@ -220,9 +199,9 @@ class TestAdminActions(TestCase):
 
         actions = self.admin.get_actions(request)
 
-        self.assertIn('regenerate_metadata', actions)
+        self.assertIn("regenerate_metadata", actions)
 
-    @patch('files.admin.FileAdmin.message_user')
+    @patch("files.admin.FileAdmin.message_user")
     def test_check_existence_with_existing_files(self, mock_message):
         """Should report all files exist."""
         request = MockRequest(self.user)
@@ -233,10 +212,10 @@ class TestAdminActions(TestCase):
         # Should show success message
         mock_message.assert_called()
         call_args = mock_message.call_args[0]
-        self.assertIn('exist', call_args[1].lower())
+        self.assertIn("exist", call_args[1].lower())
 
-    @patch('files.admin.FileAdmin.message_user')
-    @patch.object(File, 'file_exists')
+    @patch("files.admin.FileAdmin.message_user")
+    @patch.object(File, "file_exists")
     def test_check_existence_with_missing_files(self, mock_exists, mock_message):
         """Should report missing files."""
         mock_exists.return_value = False
@@ -249,7 +228,7 @@ class TestAdminActions(TestCase):
         # Should show warning/error message
         mock_message.assert_called()
 
-    @patch('files.admin.FileAdmin.message_user')
+    @patch("files.admin.FileAdmin.message_user")
     def test_regenerate_metadata_success(self, mock_message):
         """Should regenerate metadata for files."""
         request = MockRequest(self.user)
@@ -290,34 +269,34 @@ class TestAdminFieldsets(TestCase):
         """Should have Basic Info fieldset."""
         fieldset_names = [fs[0] for fs in self.admin.fieldsets]
 
-        self.assertIn('Basic Info', fieldset_names)
+        self.assertIn("Basic Info", fieldset_names)
 
     def test_metadata_fieldset(self):
         """Should have Metadata fieldset."""
         fieldset_names = [fs[0] for fs in self.admin.fieldsets]
 
-        self.assertIn('Metadata', fieldset_names)
+        self.assertIn("Metadata", fieldset_names)
 
     def test_timestamps_fieldset(self):
         """Should have Timestamps fieldset."""
         fieldset_names = [fs[0] for fs in self.admin.fieldsets]
 
-        self.assertIn('Timestamps', fieldset_names)
+        self.assertIn("Timestamps", fieldset_names)
 
     def test_preview_in_basic_info(self):
         """Preview should be in Basic Info fieldset."""
         basic_info = None
         for name, options in self.admin.fieldsets:
-            if name == 'Basic Info':
+            if name == "Basic Info":
                 basic_info = options
                 break
 
         self.assertIsNotNone(basic_info)
-        self.assertIn('preview', basic_info['fields'])
+        self.assertIn("preview", basic_info["fields"])
 
 
 @override_settings(
-    AUTHENTICATION_BACKENDS=['django.contrib.auth.backends.ModelBackend']
+    AUTHENTICATION_BACKENDS=["django.contrib.auth.backends.ModelBackend"]
 )
 class TestAdminIntegration(TestCase):
     """Integration tests for admin interface."""
@@ -325,9 +304,7 @@ class TestAdminIntegration(TestCase):
     def setUp(self):
         """Set up test environment."""
         self.user = User.objects.create_superuser(
-            username='admin',
-            email='admin@test.com',
-            password='password123'
+            username="admin", email="admin@test.com", password="password123"
         )
         # Use force_login instead of login to bypass axes
         self.client.force_login(self.user)
@@ -335,7 +312,7 @@ class TestAdminIntegration(TestCase):
     def test_admin_changelist_accessible(self):
         """Should be able to access file list in admin or get reasonable response."""
         # File model should be registered at /admin/files/file/
-        response = self.client.get('/admin/files/file/')
+        response = self.client.get("/admin/files/file/")
 
         # Accept 200 (success), 302 (redirect), or 404 (not yet registered - that's OK for now)
         # The important thing is no crashes
@@ -343,7 +320,7 @@ class TestAdminIntegration(TestCase):
 
     def test_admin_add_page_accessible(self):
         """Should be able to access add file page or get reasonable response."""
-        response = self.client.get('/admin/files/file/add/')
+        response = self.client.get("/admin/files/file/add/")
 
         # Accept 200, 302, or 404
         self.assertIn(response.status_code, [200, 302, 404])
@@ -367,9 +344,9 @@ class TestAdminIntegration(TestCase):
         """Admin pages should not crash even if not fully set up."""
         # Try various admin URLs - none should raise exceptions
         urls = [
-            '/admin/',
-            '/admin/files/',
-            '/admin/files/file/',
+            "/admin/",
+            "/admin/files/",
+            "/admin/files/file/",
         ]
 
         for url in urls:

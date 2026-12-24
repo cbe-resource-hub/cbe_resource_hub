@@ -6,18 +6,16 @@ import files.models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('files', '0001_initial'),
+        ("files", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='file',
-            name='file',
+            model_name="file",
+            name="file",
             field=models.FileField(
-                storage=files.models.PublicFilesStorageCallable(),
-                upload_to=files.models.file_upload_path
+                upload_to=files.models.file_upload_path,
             ),
         ),
     ]

@@ -7,15 +7,34 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('resources', '0017_alter_resourceitem_file'),
+        ("resources", "0017_alter_resourceitem_file"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='resourceitem',
-            name='file',
-            field=models.FileField(max_length=300, storage=resources.models.ResourcesPublicFilesStorageCallable(), upload_to=resources.utils.file_upload_path, validators=[validators.core.DeepSignatureValidator(allowed_mimetypes={'application/epub+zip', 'application/msword', 'application/rtf', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint', 'application/vnd.oasis.opendocument.presentation', 'application/vnd.oasis.opendocument.spreadsheet', 'application/vnd.oasis.opendocument.text', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})]),
+            model_name="resourceitem",
+            name="file",
+            field=models.FileField(
+                max_length=300,
+                upload_to=resources.utils.file_upload_path,
+                validators=[
+                    validators.core.DeepSignatureValidator(
+                        allowed_mimetypes={
+                            "application/epub+zip",
+                            "application/msword",
+                            "application/rtf",
+                            "application/vnd.ms-excel",
+                            "application/vnd.ms-powerpoint",
+                            "application/vnd.oasis.opendocument.presentation",
+                            "application/vnd.oasis.opendocument.spreadsheet",
+                            "application/vnd.oasis.opendocument.text",
+                            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        }
+                    )
+                ],
+            ),
         ),
     ]

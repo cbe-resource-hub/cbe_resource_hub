@@ -6,7 +6,6 @@ from accounts.tests.base import AccountsBaseTestcase
 
 
 class AccountsProfileViewTests(AccountsBaseTestcase):
-
     def test_anonymous_user_is_redirected_to_login(self):
         response = self.client.get(reverse("accounts:profile"))
         self.assertEqual(response.status_code, 302)
@@ -39,8 +38,12 @@ class AccountsProfileViewTests(AccountsBaseTestcase):
     def test_profile_page_post(self):
         self.login_as_user()
 
-        form_data = {"first_name": "Johny", "last_name": "Doe", "phone_number": "+254712345670",
-                     "disable_email_notification": True, }
+        form_data = {
+            "first_name": "Johny",
+            "last_name": "Doe",
+            "phone_number": "+254712345670",
+            "disable_email_notification": True,
+        }
 
         response = self.client.post(reverse("accounts:profile"), data=form_data)
         self.assertEqual(response.status_code, 302)
@@ -54,7 +57,6 @@ class AccountsProfileViewTests(AccountsBaseTestcase):
 
 
 class AccountsBecomeVendorViewTests(AccountsBaseTestcase):
-
     def test_anonymous_user_is_redirected_to_login(self):
         response = self.client.post(reverse("accounts:become_vendor"))
         self.assertEqual(response.status_code, 302)
@@ -69,7 +71,7 @@ class AccountsBecomeVendorViewTests(AccountsBaseTestcase):
         self.login_as_user()
         response = self.client.post(reverse("accounts:become_vendor"))
         self.assertEqual(response.status_code, 302)
-        self.assertIn(f"{reverse("accounts:dashboard")}", response.url)
+        self.assertIn(f"{reverse('accounts:dashboard')}", response.url)
 
         self.user.refresh_from_db()
 
@@ -77,11 +79,13 @@ class AccountsBecomeVendorViewTests(AccountsBaseTestcase):
         self.assertEqual(self.user.is_vendor, True)
         self.assertEqual(self.user.is_content_vendor, True)
 
-    def test_logged_in_admin_cannot_upgrade_to_a_vendor_since_they_are_already_privileged(self):
+    def test_logged_in_admin_cannot_upgrade_to_a_vendor_since_they_are_already_privileged(
+        self,
+    ):
         self.login_as_admin()
         response = self.client.post(reverse("accounts:become_vendor"))
         self.assertEqual(response.status_code, 302)
-        self.assertIn(f"{reverse("accounts:dashboard")}", response.url)
+        self.assertIn(f"{reverse('accounts:dashboard')}", response.url)
 
         self.admin.refresh_from_db()
 
@@ -89,11 +93,13 @@ class AccountsBecomeVendorViewTests(AccountsBaseTestcase):
         self.assertEqual(self.admin.is_vendor, False)
         self.assertEqual(self.admin.is_content_vendor, True)
 
-    def test_logged_in_vendor_cannot_upgrade_to_a_vendor_since_they_are_already_one(self):
+    def test_logged_in_vendor_cannot_upgrade_to_a_vendor_since_they_are_already_one(
+        self,
+    ):
         self.login_as_vendor()
         response = self.client.post(reverse("accounts:become_vendor"))
         self.assertEqual(response.status_code, 302)
-        self.assertIn(f"{reverse("accounts:dashboard")}", response.url)
+        self.assertIn(f"{reverse('accounts:dashboard')}", response.url)
 
         self.vendor.refresh_from_db()
 
@@ -103,7 +109,6 @@ class AccountsBecomeVendorViewTests(AccountsBaseTestcase):
 
 
 class AccountsDashboardViewTests(AccountsBaseTestcase):
-
     def test_anonymous_user_is_redirected_to_login(self):
         response = self.client.get(reverse("accounts:dashboard"))
         self.assertEqual(response.status_code, 302)

@@ -10,7 +10,6 @@ SEOModel (tested via EducationLevel which inherits it):
   - get_meta_keywords(): returns empty string when blank
   - featured_image_* properties return None when no image set
   - featured_image_webp_srcset / jpg_srcset return "" when no image
-  - PublicFilesStorageCallable returns FileSystemStorage in tests
 
 SlugRedirect:
   - Creation, __str__, fields
@@ -27,21 +26,11 @@ from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 
 from resources.models import EducationLevel, LearningArea
-from seo.models import SlugRedirect, SEOModel, PublicFilesStorageCallable
+from seo.models import SlugRedirect, SEOModel
 from seo.tests.base import SEOBaseTestCase
 
-
-# ── PublicFilesStorageCallable ─────────────────────────────────────────────────
-
-class PublicFilesStorageCallableTests(TestCase):
-
-    def test_returns_filesystem_storage_in_tests(self):
-        from django.core.files.storage import FileSystemStorage
-        storage = PublicFilesStorageCallable()()
-        self.assertIsInstance(storage, FileSystemStorage)
-
-
 # ── SEOModel field tests (via EducationLevel as concrete carrier) ──────────────
+
 
 class SEOModelFieldTests(SEOBaseTestCase):
     """
@@ -85,8 +74,8 @@ class SEOModelFieldTests(SEOBaseTestCase):
 
 # ── SEOModel methods ───────────────────────────────────────────────────────────
 
-class SEOModelMethodTests(SEOBaseTestCase):
 
+class SEOModelMethodTests(SEOBaseTestCase):
     def _level_with_blank_seo(self, name, order):
         """Create a level whose SEO fields are explicitly blank."""
         lvl = EducationLevel.objects.create(name=name, order=order)
@@ -123,7 +112,9 @@ class SEOModelMethodTests(SEOBaseTestCase):
 
     def test_get_meta_keywords_returns_value_when_set(self):
         lvl = EducationLevel.objects.create(name="KW Level", order=215)
-        EducationLevel.objects.filter(pk=lvl.pk).update(meta_keywords="cbc, cbk, education")
+        EducationLevel.objects.filter(pk=lvl.pk).update(
+            meta_keywords="cbc, cbk, education"
+        )
         lvl.refresh_from_db()
         self.assertEqual(lvl.get_meta_keywords(), "cbc, cbk, education")
 
@@ -154,8 +145,8 @@ class SEOModelMethodTests(SEOBaseTestCase):
 
 # ── SlugRedirect model ─────────────────────────────────────────────────────────
 
-class SlugRedirectCreationTests(SEOBaseTestCase):
 
+class SlugRedirectCreationTests(SEOBaseTestCase):
     def test_created_with_required_fields(self):
         r = self.make_redirect("old-a", "new-a")
         self.assertIsNotNone(r.pk)
@@ -178,6 +169,7 @@ class SlugRedirectCreationTests(SEOBaseTestCase):
 
     def test_old_slug_unique(self):
         from django.db import IntegrityError
+
         self.make_redirect("old-unique", "new-1")
         with self.assertRaises(IntegrityError):
             self.make_redirect("old-unique", "new-2")
@@ -188,7 +180,6 @@ class SlugRedirectCreationTests(SEOBaseTestCase):
 
 
 class SlugRedirectGetRedirectTests(SEOBaseTestCase):
-
     def test_returns_new_slug_for_known_old_slug(self):
         self.make_redirect("old-get", "new-get")
         result = SlugRedirect.get_redirect("old-get")
@@ -214,7 +205,6 @@ class SlugRedirectGetRedirectTests(SEOBaseTestCase):
 
 
 class SlugRedirectCreateRedirectTests(SEOBaseTestCase):
-
     def test_basic_create_redirect(self):
         r = SlugRedirect.create_redirect(self.resource, "basic-old", "basic-new")
         self.assertIsNotNone(r)
@@ -250,7 +240,9 @@ class SlugRedirectCreateRedirectTests(SEOBaseTestCase):
         # Net result: exactly one direction should exist, not both
         fwd = SlugRedirect.objects.filter(old_slug="circ-a", new_slug="circ-b").exists()
         rev = SlugRedirect.objects.filter(old_slug="circ-b", new_slug="circ-a").exists()
-        self.assertFalse(fwd and rev, "Circular redirect detected — both directions exist!")
+        self.assertFalse(
+            fwd and rev, "Circular redirect detected — both directions exist!"
+        )
 
     def test_deletes_reverse_redirect(self):
         """After preventing circular redirect, only one direction should exist."""
@@ -275,7 +267,6 @@ class SlugRedirectCreateRedirectTests(SEOBaseTestCase):
 
 
 class SlugRedirectClearForSlugTests(SEOBaseTestCase):
-
     def test_clears_redirects_where_slug_is_old(self):
         self.make_redirect("clear-old-slug", "somewhere")
         SlugRedirect.clear_for_slug("clear-old-slug")

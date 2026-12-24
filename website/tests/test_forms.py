@@ -22,7 +22,6 @@ from website.tests.base import WebsiteBaseTestCase
 
 
 class ContactFormTests(WebsiteBaseTestCase):
-
     def _valid(self, **overrides):
         data = {
             "name": "Jane Doe",
@@ -81,6 +80,7 @@ class ContactFormTests(WebsiteBaseTestCase):
 
     def test_honeypot_is_hidden_input(self):
         from django import forms as dj_forms
+
         form = ContactForm()
         self.assertIsInstance(form.fields["website_url"].widget, dj_forms.HiddenInput)
 
@@ -88,6 +88,7 @@ class ContactFormTests(WebsiteBaseTestCase):
 
     def test_message_widget_is_textarea(self):
         from django import forms as dj_forms
+
         form = ContactForm()
         self.assertIsInstance(form.fields["message"].widget, dj_forms.Textarea)
 
@@ -98,9 +99,10 @@ class ContactFormTests(WebsiteBaseTestCase):
 
 
 class EmailSubscriptionFormTests(TestCase):
-
     def test_valid_form_is_valid(self):
-        form = EmailSubscriptionForm(data={"email": "new@example.com", "full_name": "New User"})
+        form = EmailSubscriptionForm(
+            data={"email": "new@example.com", "full_name": "New User"}
+        )
         self.assertTrue(form.is_valid(), form.errors)
 
     def test_email_required(self):
@@ -117,7 +119,9 @@ class EmailSubscriptionFormTests(TestCase):
         self.assertFalse(form.is_valid())
 
     def test_valid_form_saves_subscriber(self):
-        form = EmailSubscriptionForm(data={"email": "saved@example.com", "full_name": "Saved"})
+        form = EmailSubscriptionForm(
+            data={"email": "saved@example.com", "full_name": "Saved"}
+        )
         self.assertTrue(form.is_valid())
         sub = form.save()
         self.assertIsNotNone(sub.pk)

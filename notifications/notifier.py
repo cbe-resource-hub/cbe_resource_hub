@@ -6,8 +6,8 @@ import logging
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils import timezone
-from .models import Notification
-from .tasks import send_notification_task
+from .models import NotificationLog as Notification
+from .tasks import send_notification_email
 
 
 from django.db import transaction
@@ -42,21 +42,21 @@ def _send_template_email(
     # Inject current year into context
     context["current_year"] = timezone.now().year
 
-    content_html = render_to_string(f"notifications/{template_name}.html", context)
-    content_text = render_to_string(f"notifications/{template_name}.txt", context)
+    html_message = render_to_string(f"notifications/{template_name}.html", context)
+    message = render_to_string(f"notifications/{template_name}.txt", context)
 
     notification = Notification.objects.create(
         notification_type=notification_type,
         recipient_email=recipient,
         subject=subject,
-        content_html=content_html,
-        content_text=content_text,
-        idempotency_key=idempotency_key,
+        html_message=html_message,
+        message=message,
+        idempotency_key=idempotency_key or "",
         metadata=context.get("metadata", {}),
     )
 
     # Queue for asynchronous delivery only after database commit
-    transaction.on_commit(lambda: send_notification_task.delay(notification.id))
+    transaction.on_commit(lambda: send_notification_email.delay(notification.id))
     return notification
 
 
@@ -73,7 +73,7 @@ def notify_signup(user):
             subject=subject,
             template_name="signup_admin",
             context=context,
-            notification_type=Notification.Type.SIGNUP,
+            notification_type=Notification.Type.USER_SIGNUP,
             idempotency_key=f"signup_{user.id}_{admin_email}",
         )
 
@@ -90,7 +90,7 @@ def notify_contact_form(contact_message):
             subject=subject,
             template_name="contact_form",
             context=context,
-            notification_type=Notification.Type.CONTACT,
+            notification_type=Notification.Type.CONTACT_SUBMISSION,
             idempotency_key=f"contact_{contact_message.id}_{admin_email}",
         )
 
@@ -152,7 +152,7 @@ def notify_generic_message(subject, message, context):
             recipient=admin_email,
             subject=subject,
             context={"context": context},
-            notification_type=Notification.Type.GENERIC_MESSAGE,
+            notification_type=Notification.Type.CUSTOM,
             idempotency_key=f"generic_message_{context}_{admin_email}",
             template_name="generic_message",
         )

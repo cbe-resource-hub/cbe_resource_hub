@@ -18,7 +18,6 @@ from seo.tests.base import SEOBaseTestCase
 
 
 class SlugRedirectMixinTests(SEOBaseTestCase):
-
     def setUp(self):
         cache.clear()
 

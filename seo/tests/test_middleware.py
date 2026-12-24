@@ -24,7 +24,6 @@ from seo.tests.base import SEOBaseTestCase
 
 
 class SlugRedirectMiddlewareTests(SEOBaseTestCase):
-
     def setUp(self):
         cache.clear()
         self.factory = RequestFactory()
@@ -54,7 +53,9 @@ class SlugRedirectMiddlewareTests(SEOBaseTestCase):
         self.assertIsInstance(response, HttpResponsePermanentRedirect)
 
     def test_redirect_points_to_new_url(self):
-        self.make_redirect("mw-old", "seo-resource")  # new_slug must match existing resource
+        self.make_redirect(
+            "mw-old", "seo-resource"
+        )  # new_slug must match existing resource
         request = self.factory.get("/resources/mw-old/")
         mw = self._middleware()
         response = mw(request)

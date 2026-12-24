@@ -1,105 +1,126 @@
-"""
-notifications/tests/test_tasks.py
+import logging
+from unittest.mock import patch
 
-Tests for notifications/tasks.py — send_notification_task.
+from django.conf import settings
+from django.test import TestCase, override_settings
+from django.utils.log import AdminEmailHandler
 
-Covers:
-  - Already-SENT notifications are skipped
-  - Nonexistent notification ID is handled gracefully (retry then give up)
-  - Successful send updates status to SENT and sets sent_at
-  - SMTP failure sets status to FAILED, stores last_error, and retries
-  - Retry increments retry_count and sets RETRYING status
-"""
-
-from unittest.mock import MagicMock, patch
-
-from django.test import TestCase
-from django.utils import timezone
-
-from notifications.models import Notification
-from notifications.tasks import send_notification_task
-from notifications.tests.base import NotificationBaseTestCase
+from notifications.models import NotificationLog
+from notifications.tasks import send_notification_email
 
 
-class SendNotificationTaskTests(NotificationBaseTestCase):
-
-    def _run_task(self, notification_id):
-        """Execute the task eagerly (bypass Celery worker)."""
-        send_notification_task.apply(args=[notification_id])
-
-    def test_already_sent_notification_is_skipped(self):
-        n = self.make_notification(
-            status=Notification.Status.SENT,
-            sent_at=timezone.now(),
+class NotificationTasksTest(TestCase):
+    def setUp(self):
+        self.notification = NotificationLog.objects.create(
+            notification_type="user_signup",
+            recipient_email="user@example.com",
+            subject="Welcome!",
+            message="Hello user",
+            html_message="<p>Hello user</p>",
+            status="scheduled",
+            max_retries=3,
         )
-        with patch("notifications.tasks.EmailMultiAlternatives") as mock_email:
-            self._run_task(n.pk)
-        mock_email.assert_not_called()
 
-    def test_successful_send_sets_status_to_sent(self):
-        n = self.make_notification()
-        with patch("notifications.tasks.EmailMultiAlternatives") as mock_email:
-            mock_email.return_value.send = MagicMock()
-            self._run_task(n.pk)
-        n.refresh_from_db()
-        self.assertEqual(n.status, Notification.Status.SENT)
+    @patch("django.core.mail.EmailMultiAlternatives.send")
+    def test_quota_exceeded_aborts_retries(self, mock_send):
+        """When email API quota (daily_quota_exceeded) is reached, task marks notification as failed and aborts retries without raising."""
+        mock_send.side_effect = RuntimeError(
+            "Resend API response 429 (Too Many Requests): daily_quota_exceeded"
+        )
 
-    def test_successful_send_sets_sent_at(self):
-        n = self.make_notification()
-        with patch("notifications.tasks.EmailMultiAlternatives") as mock_email:
-            mock_email.return_value.send = MagicMock()
-            self._run_task(n.pk)
-        n.refresh_from_db()
-        self.assertIsNotNone(n.sent_at)
+        result = send_notification_email(self.notification.id)
 
-    def test_send_failure_sets_status_to_failed(self):
-        from celery.exceptions import Retry as CeleryRetry
-        n = self.make_notification()
-        with patch("notifications.tasks.EmailMultiAlternatives") as mock_email:
-            mock_email.return_value.send.side_effect = Exception("SMTP error")
-            # Celery raises Retry on each retry attempt even in eager mode;
-            # catch it so we can inspect the DB state after the first failure.
-            try:
-                send_notification_task.apply(args=[n.pk], throw=False)
-            except CeleryRetry:
-                pass
-        n.refresh_from_db()
-        self.assertEqual(n.status, Notification.Status.FAILED)
+        mock_send.assert_called_once()
+        self.assertEqual(result, {"success": False, "error": "Quota exceeded"})
+        self.notification.refresh_from_db()
+        self.assertEqual(self.notification.status, "failed")
+        self.assertEqual(self.notification.retry_count, 0)
 
-    def test_send_failure_stores_last_error(self):
-        from celery.exceptions import Retry as CeleryRetry
-        n = self.make_notification()
-        with patch("notifications.tasks.EmailMultiAlternatives") as mock_email:
-            mock_email.return_value.send.side_effect = Exception("Connection refused")
-            try:
-                send_notification_task.apply(args=[n.pk], throw=False)
-            except CeleryRetry:
-                pass
-        n.refresh_from_db()
-        self.assertIn("Connection refused", n.last_error)
+    @patch("django.core.mail.EmailMultiAlternatives.send")
+    def test_rate_limit_429_schedules_retry(self, mock_send):
+        """Transient 429 rate limit errors (rate_limit_exceeded) still schedule retries and re-raise."""
+        mock_send.side_effect = RuntimeError(
+            "Resend API response 429 (Too Many Requests): rate_limit_exceeded"
+        )
 
-    def test_html_alternative_attached_when_content_html_present(self):
-        n = self.make_notification(content_html="<b>bold</b>")
-        with patch("notifications.tasks.EmailMultiAlternatives") as mock_email:
-            mock_instance = MagicMock()
-            mock_email.return_value = mock_instance
-            self._run_task(n.pk)
-        mock_instance.attach_alternative.assert_called_once_with("<b>bold</b>", "text/html")
+        with self.assertRaises(RuntimeError):
+            send_notification_email(self.notification.id)
 
-    def test_no_html_alternative_when_content_html_empty(self):
-        n = self.make_notification(content_html="")
-        with patch("notifications.tasks.EmailMultiAlternatives") as mock_email:
-            mock_instance = MagicMock()
-            mock_email.return_value = mock_instance
-            self._run_task(n.pk)
-        mock_instance.attach_alternative.assert_not_called()
+        mock_send.assert_called_once()
+        self.notification.refresh_from_db()
+        self.assertEqual(self.notification.status, "scheduled")
+        self.assertEqual(self.notification.retry_count, 1)
 
-    def test_nonexistent_notification_handled_without_crash(self):
-        """Task retries for a missing notification ID; Retry exception is acceptable."""
-        from celery.exceptions import Retry as CeleryRetry
-        try:
-            send_notification_task.apply(args=[99999], throw=False)
-        except CeleryRetry:
-            pass  # expected: task schedules a retry for a missing record
-        # The important thing is no unhandled crash and no Notification was created
-        self.assertEqual(Notification.objects.count(), 0)
+    @patch("django.core.mail.EmailMultiAlternatives.send")
+    def test_generic_failure_schedules_retry_and_raises(self, mock_send):
+        """Standard email failure schedules a retry and re-raises for Celery autoretry."""
+        mock_send.side_effect = RuntimeError("SMTP Connection Timeout")
+
+        with self.assertRaises(RuntimeError):
+            send_notification_email(self.notification.id)
+
+        mock_send.assert_called_once()
+        self.notification.refresh_from_db()
+        self.assertEqual(self.notification.status, "scheduled")
+        self.assertEqual(self.notification.retry_count, 1)
+
+    @override_settings(
+        ADMINS=[("Admin", "admin@example.com")],
+        SERVER_EMAIL="server@example.com",
+    )
+    def test_mail_admins_logging_is_disabled(self):
+        """Verify mail_admins handler is set to NullHandler and configured loggers do not route to AdminEmailHandler."""
+        # 1. Inspect settings.LOGGING configuration
+        mail_admins_cfg = settings.LOGGING["handlers"].get("mail_admins")
+        self.assertIsNotNone(mail_admins_cfg)
+        self.assertEqual(mail_admins_cfg.get("class"), "logging.NullHandler")
+
+        django_req_cfg = settings.LOGGING["loggers"].get("django.request", {})
+        self.assertNotIn("mail_admins", django_req_cfg.get("handlers", []))
+
+        # 2. Inspect active logger objects configured in Python logging tree
+        for logger_name in [
+            "django",
+            "django.request",
+        ]:
+            log_obj = logging.getLogger(logger_name)
+
+            # Confirm propagate is False to prevent bubbling up to default handlers
+            self.assertFalse(
+                log_obj.propagate,
+                f"Logger {logger_name} should have propagate=False",
+            )
+
+            # Confirm no AdminEmailHandler instance is attached to handlers
+            has_admin_email_handler = any(
+                isinstance(h, AdminEmailHandler) for h in log_obj.handlers
+            )
+            self.assertFalse(
+                has_admin_email_handler,
+                f"Logger {logger_name} should not have AdminEmailHandler attached",
+            )
+
+
+class SecurityAlertPrivacyTest(TestCase):
+    @patch("notifications.tasks.send_notification_email.delay")
+    def test_security_alert_does_not_store_raw_identity(self, mock_delay):
+        from django.contrib.auth import get_user_model
+        from notifications.tasks import send_security_alert
+
+        user = get_user_model().objects.create_user(
+            username="alert-user",
+            email="alert-user@example.com",
+            password="p",
+        )
+        send_security_alert(
+            alert_type="Privacy Test Alert",
+            user_id=user.id,
+            details={"username": "alert-user", "email": "alert-user@example.com"},
+        )
+        notification = NotificationLog.objects.get(
+            subject="Security Alert: Privacy Test Alert"
+        )
+        stored = str(notification.context_data)
+        self.assertNotIn("alert-user@example.com", stored)
+        self.assertNotIn('"username": "alert-user"', stored)
+        mock_delay.assert_called_once_with(notification.id)

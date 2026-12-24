@@ -1,6 +1,7 @@
 import csv
 from django.http import StreamingHttpResponse
 
+
 class Echo:
     """An object that implements just the write method of the file-like interface."""
 
@@ -8,10 +9,13 @@ class Echo:
         """Write the value by returning it, instead of storing in a buffer."""
         return value
 
-def export_as_csv_action(description="Export selected to CSV", fields=None, exclude=None):
+
+def export_as_csv_action(
+    description="Export selected to CSV", fields=None, exclude=None
+):
     """
     Returns a highly optimized Django admin action that exports a QuerySet to CSV.
-    Uses StreamingHttpResponse and queryset.iterator() to keep memory usage 
+    Uses StreamingHttpResponse and queryset.iterator() to keep memory usage
     constant and near-zero, even when exporting millions of records.
     """
 
@@ -45,7 +49,7 @@ def export_as_csv_action(description="Export selected to CSV", fields=None, excl
                             value = value()
                         except Exception:
                             value = str(value)
-                    
+
                     if value is None:
                         row.append("")
                     else:
@@ -54,7 +58,9 @@ def export_as_csv_action(description="Export selected to CSV", fields=None, excl
                 yield writer.writerow(row)
 
         response = StreamingHttpResponse(stream_csv(), content_type="text/csv")
-        response["Content-Disposition"] = f'attachment; filename="{opts.verbose_name_plural}.csv"'
+        response["Content-Disposition"] = (
+            f'attachment; filename="{opts.verbose_name_plural}.csv"'
+        )
         return response
 
     export_as_csv.short_description = description

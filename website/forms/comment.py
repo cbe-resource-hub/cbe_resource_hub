@@ -69,9 +69,7 @@ class BlogCommentForm(forms.Form):
         # Rudimentary spam filter: more than 5 URLs → reject
         url_count = len(re.findall(r"https?://", body))
         if url_count > 5:
-            raise forms.ValidationError(
-                "Comments with many links are not allowed."
-            )
+            raise forms.ValidationError("Comments with many links are not allowed.")
         return body
 
     def clean_name(self):

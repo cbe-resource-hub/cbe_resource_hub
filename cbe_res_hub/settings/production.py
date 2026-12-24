@@ -6,8 +6,8 @@ Inherits everything from base and applies:
   - Cloudflare R2 dual-bucket storage
   - Page-level cache middleware
   - JSON logging (dev_console handler removed)
-
 """
+
 import os
 from urllib.parse import urlparse, parse_qsl
 
@@ -15,24 +15,22 @@ import sentry_sdk
 from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.django import DjangoIntegration
 
+from helpers.cloudflare import settings as cloudflare_settings
+
 from .base import *  # noqa: F401, F403
 from .base import (
     LOGGING,
     MAIN_MIDDLEWARE,
-    _cf_settings,
-    _private_r2,
-    _public_r2,
-    _backup_r2,
-    require_env,
     environment,
 )
+from .functions import require_env
+
+DEBUG = False
 
 # ──────────────────────────────────────────────────────────────────────────────
 # DATABASE  (PostgreSQL via DATABASE_URL)
 # ──────────────────────────────────────────────────────────────────────────────
-_db_url = urlparse(
-    require_env("DATABASE_URL")
-)
+_db_url = urlparse(require_env("DATABASE_URL"))
 
 DATABASES = {
     "default": {
@@ -61,7 +59,11 @@ SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 1_209_600  # 2 weeks
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
-DEBUG = False
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
 
 # ── Logging: strip dev_console from every logger ──────────────────────────────
 for _logger_cfg in LOGGING["loggers"].values():
@@ -70,60 +72,64 @@ for _logger_cfg in LOGGING["loggers"].values():
 
 # ── Middleware: add page-level caching ────────────────────────────────────────
 MIDDLEWARE = list(MAIN_MIDDLEWARE)
-MIDDLEWARE.insert(1, "django.middleware.cache.UpdateCacheMiddleware")
+MIDDLEWARE.insert(0, "django.middleware.cache.UpdateCacheMiddleware")
 MIDDLEWARE.append("django.middleware.cache.FetchFromCacheMiddleware")
 
-# ── Storage: Cloudflare R2 dual-bucket ───────────────────────────────────────
-if _private_r2 and _public_r2 and _backup_r2:
+CACHE_MIDDLEWARE_KEY_PREFIX = ""
+CACHE_MIDDLEWARE_SECONDS = 60 * 60 * 24  # 24 hours
+CACHE_MIDDLEWARE_ALIAS = "default"
+
+
+# ── Cloudflare R2 storage ──────────────────────────────────────────────────────
+if (
+    cloudflare_settings.CLOUDFLARE_R2_PUBLIC_MEDIA_CONFIG_OPTIONS
+    and cloudflare_settings.CLOUDFLARE_R2_PUBLIC_STATIC_CONFIG_OPTIONS
+    and cloudflare_settings.CLOUDFLARE_R2_PROTECTED_CONFIG_OPTIONS
+):
     STORAGES = {
         # Private media / resource file uploads  (signed URLs, 1-hour TTL)
         "default": {
             "BACKEND": "helpers.cloudflare.storages.MediaFileStorage",
-            "OPTIONS": _cf_settings.CLOUDFLARE_R2_CONFIG_OPTIONS,
+            "OPTIONS": cloudflare_settings.CLOUDFLARE_R2_PUBLIC_MEDIA_CONFIG_OPTIONS,
         },
         # Static files (CSS, JS) served from public CDN bucket
         "staticfiles": {
             "BACKEND": "helpers.cloudflare.storages.StaticFileStorage",
-            "OPTIONS": _cf_settings.CLOUDFLARE_R2_PUBLIC_CONFIG_OPTIONS,
+            "OPTIONS": cloudflare_settings.CLOUDFLARE_R2_PUBLIC_STATIC_CONFIG_OPTIONS,
         },
         # Protected uploads (admin-only docs) — private bucket, /protected/ prefix
         "protected": {
             "BACKEND": "helpers.cloudflare.storages.ProtectedMediaStorage",
-            "OPTIONS": _cf_settings.CLOUDFLARE_R2_CONFIG_OPTIONS,
-        },
-        # Publicly readable files (thumbnails, open resources) — public bucket
-        "public_files": {
-            "BACKEND": "helpers.cloudflare.storages.PublicFilesStorage",
-            "OPTIONS": _cf_settings.CLOUDFLARE_R2_PUBLIC_CONFIG_OPTIONS,
+            "OPTIONS": cloudflare_settings.CLOUDFLARE_R2_PROTECTED_CONFIG_OPTIONS,
         },
         # Database backups — dedicated isolated bucket
         "dbbackup": {
-            "BACKEND": "helpers.cloudflare.storages.DbBackupPrivateStorage",
-            "OPTIONS": _cf_settings.CLOUDFLARE_R2_BACKUP_CONFIG_OPTIONS,
+            "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+            "OPTIONS": {
+                "access_key": os.getenv("BACKUP_R2_ACCESS_KEY_ID"),
+                "secret_key": os.getenv("BACKUP_R2_SECRET_ACCESS_KEY"),
+                "bucket_name": os.getenv("BACKUP_R2_BUCKET_NAME"),
+                "region_name": os.getenv("BACKUP_R2_REGION", "auto"),
+                "endpoint_url": os.getenv("BACKUP_R2_ENDPOINT"),
+                "default_acl": "private",
+                "file_overwrite": False,
+                "location": "database-backups",
+            },
         },
     }
 
-# ──────────────────────────────────────────────────────────────────────────────
-# DATABASE BACKUPS
-# ──────────────────────────────────────────────────────────────────────────────
-DBBACKUP_CLEANUP_KEEP: int = 14
-DBBACKUP_CLEANUP_KEEP_MEDIA: int = 0
-DBBACKUP_CONNECTORS = {
-    "default": {"CONNECTOR": "dbbackup.db.postgresql.PgDumpConnector"}
-}
-DBBACKUP_FILENAME_TEMPLATE = "{databasename}-{datetime}.{extension}"
-DBBACKUP_DATE_FORMAT = "%Y-%m-%d_%H-%M-%S"
-DBBACKUP_DATABASES = ["default"]
 
-# ──────────────────────────────────────────────────────────────────────────────
-# SENTRY
-# ──────────────────────────────────────────────────────────────────────────────
+# ── Sentry ─────────────────────────────────────────────────────────────────────
 
 if os.getenv("SENTRY_DSN"):
+    import sentry_sdk
+    from sentry_sdk.integrations.celery import CeleryIntegration
+    from sentry_sdk.integrations.django import DjangoIntegration
+
     sentry_sdk.init(
         dsn=os.getenv("SENTRY_DSN"),
         integrations=[DjangoIntegration(), CeleryIntegration()],
         traces_sample_rate=0.2,
-        send_default_pii=True,
+        send_default_pii=False,
         environment=environment,
     )

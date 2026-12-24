@@ -4,16 +4,17 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0004_alter_customuser_phone_number'),
-        ('resources', '0001_initial'),
+        ("accounts", "0004_alter_customuser_phone_number"),
+        ("resources", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='customuser',
-            name='favorites',
-            field=models.ManyToManyField(blank=True, related_name='favorited_by', to='resources.resourceitem'),
+            model_name="customuser",
+            name="favorites",
+            field=models.ManyToManyField(
+                blank=True, related_name="favorited_by", to="resources.resourceitem"
+            ),
         ),
     ]

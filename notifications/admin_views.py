@@ -5,8 +5,8 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import ListView
 
-from .models import Notification
-from .tasks import send_notification_task
+from .models import NotificationLog as Notification
+from .tasks import send_notification_email
 
 
 class StaffRequiredMixin(UserPassesTestMixin):
@@ -32,9 +32,11 @@ class AdminNotificationRetryView(StaffRequiredMixin, View):
             messages.info(request, "This notification was already sent successfully.")
         else:
             notification.status = Notification.Status.PENDING
-            notification.save(update_fields=['status'])
-            send_notification_task.delay(notification.id)
-            messages.success(request, f"Notification #{notification.id} has been queued for retry.")
+            notification.save(update_fields=["status"])
+            send_notification_email.delay(notification.id)
+            messages.success(
+                request, f"Notification #{notification.id} has been queued for retry."
+            )
 
         return redirect("management:notification_list")
 
@@ -44,7 +46,11 @@ class AdminNotificationDeleteView(StaffRequiredMixin, View):
     Deletes a notification record. Only SENT or FAILED notifications may be deleted.
     PENDING and RETRYING records are protected to avoid orphaned Celery tasks.
     """
-    DELETABLE_STATUSES = {Notification.Status.SENT, Notification.Status.FAILED}
+
+    DELETABLE_STATUSES = {
+        Notification.Status.SENT,
+        Notification.Status.FAILED,
+    }
 
     def post(self, request, pk):
         notification = get_object_or_404(Notification, pk=pk)
@@ -53,7 +59,7 @@ class AdminNotificationDeleteView(StaffRequiredMixin, View):
             messages.error(
                 request,
                 f"Notification #{notification.id} cannot be deleted while it is "
-                f"'{notification.get_status_display()}'. Only Sent or Failed notifications may be deleted."
+                f"'{notification.get_status_display()}'. Only Sent or Failed notifications may be deleted.",
             )
             return redirect("management:notification_list")
 

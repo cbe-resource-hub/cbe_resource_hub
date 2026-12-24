@@ -5,15 +5,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('resources', '0019_alter_resourceitem_file'),
+        ("resources", "0019_alter_resourceitem_file"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='resourceitem',
-            name='description',
-            field=core.fields.SafeHTMLField(blank=True, default=''),
+            model_name="resourceitem",
+            name="description",
+            field=core.fields.SafeHTMLField(blank=True, default=""),
         ),
     ]

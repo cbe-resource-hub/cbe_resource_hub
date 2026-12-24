@@ -36,29 +36,41 @@ class FileAdmin(admin.ModelAdmin):
     )
 
     fieldsets = (
-        ("Basic Info", {
-            "fields": ("title", "file", "preview"),
-        }),
-        ("Metadata", {
-            "fields": (
-                ("mime_type", "extension", "file_category"),
-                ("size", "width", "height"),
-                "file_hash",
-                "metadata",
-            ),
-            "classes": ("collapse",),
-        }),
-        ("Links & Info", {
-            "fields": ("file_url_display",),
-        }),
-        ("Timestamps", {
-            "fields": ("created", "updated"),
-            "classes": ("collapse",),
-        }),
+        (
+            "Basic Info",
+            {
+                "fields": ("title", "file", "preview"),
+            },
+        ),
+        (
+            "Metadata",
+            {
+                "fields": (
+                    ("mime_type", "extension", "file_category"),
+                    ("size", "width", "height"),
+                    "file_hash",
+                    "metadata",
+                ),
+                "classes": ("collapse",),
+            },
+        ),
+        (
+            "Links & Info",
+            {
+                "fields": ("file_url_display",),
+            },
+        ),
+        (
+            "Timestamps",
+            {
+                "fields": ("created", "updated"),
+                "classes": ("collapse",),
+            },
+        ),
     )
 
     # Admin actions
-    actions = ['check_file_existence', 'regenerate_metadata']
+    actions = ["check_file_existence", "regenerate_metadata"]
 
     # -------------------------------
     # LIST THUMBNAIL (Grid-like look)
@@ -73,19 +85,19 @@ class FileAdmin(admin.ModelAdmin):
                 return format_html(
                     '<img src="{}" style="height:50px;width:50px;object-fit:cover;border-radius:4px;" alt="{}" />',
                     obj.url,
-                    obj.title
+                    obj.title,
                 )
             elif obj.file_category == "video":
                 return format_html(
                     '<div style="height:50px;width:50px;background:#333;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;">▶</div>',
                     obj.url,
-                    obj.title
+                    obj.title,
                 )
             elif obj.file_category == "document":
                 return format_html(
                     '<div style="height:50px;width:50px;background:#e8f4f8;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:20px;">📄</div>',
                     obj.url,
-                    obj.title
+                    obj.title,
                 )
         except Exception:
             pass
@@ -105,7 +117,7 @@ class FileAdmin(admin.ModelAdmin):
         try:
             if obj.file_category == "image":
                 return format_html(
-                    '''
+                    """
                     <div style="margin:10px 0;">
                         <img src="{}" style="max-width:400px;max-height:400px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);" alt="{}" />
                         <p style="margin-top:10px;color:#666;font-size:12px;">
@@ -113,17 +125,17 @@ class FileAdmin(admin.ModelAdmin):
                             Size: {}
                         </p>
                     </div>
-                    ''',
+                    """,
                     obj.url,
                     obj.title,
-                    obj.width or '?',
-                    obj.height or '?',
-                    obj.human_size
+                    obj.width or "?",
+                    obj.height or "?",
+                    obj.human_size,
                 )
 
             if obj.file_category == "video":
                 return format_html(
-                    '''
+                    """
                     <div style="margin:10px 0;">
                         <video width="400" controls style="border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
                             <source src="{}" type="{}">
@@ -133,15 +145,15 @@ class FileAdmin(admin.ModelAdmin):
                             Size: {}
                         </p>
                     </div>
-                    ''',
+                    """,
                     obj.url,
                     obj.mime_type,
-                    obj.human_size
+                    obj.human_size,
                 )
 
             # Documents / Others
             return format_html(
-                '''
+                """
                 <div style="margin:10px 0;">
                     <a href="{}" target="_blank" style="display:inline-block;padding:10px 20px;background:#0066cc;color:white;text-decoration:none;border-radius:4px;">
                         Open file in new tab
@@ -151,13 +163,15 @@ class FileAdmin(admin.ModelAdmin):
                         Size: {}
                     </p>
                 </div>
-                ''',
+                """,
                 obj.url,
                 obj.mime_type,
-                obj.human_size
+                obj.human_size,
             )
         except Exception as e:
-            return format_html('<p style="color:red;">Error loading preview: {}</p>', str(e))
+            return format_html(
+                '<p style="color:red;">Error loading preview: {}</p>', str(e)
+            )
 
     preview.short_description = "Preview"
 
@@ -180,15 +194,11 @@ class FileAdmin(admin.ModelAdmin):
         try:
             if obj.file_exists():
                 return format_html(
-                    '<span style="color:green;">✓ Exists</span>',
-                    obj,
-                    obj.file_exists
+                    '<span style="color:green;">✓ Exists</span>', obj, obj.file_exists
                 )
             else:
                 return format_html(
-                    '<span style="color:red;">✗ Missing</span>',
-                    obj,
-                    obj.file_exists
+                    '<span style="color:red;">✗ Missing</span>', obj, obj.file_exists
                 )
         except Exception:
             return format_html(
@@ -210,7 +220,7 @@ class FileAdmin(admin.ModelAdmin):
         return format_html(
             '<a href="{}" target="_blank" style="word-break:break-all;">{}</a>',
             obj.url,
-            obj.url
+            obj.url,
         )
 
     file_url_display.short_description = "File URL"
@@ -227,16 +237,18 @@ class FileAdmin(admin.ModelAdmin):
                 self.message_user(
                     request,
                     f"Missing: {file_obj.title} (ID: {file_obj.pk})",
-                    level='warning'
+                    level="warning",
                 )
 
         if missing_count == 0:
-            self.message_user(request, "All selected files exist in storage.", level='success')
+            self.message_user(
+                request, "All selected files exist in storage.", level="success"
+            )
         else:
             self.message_user(
                 request,
                 f"{missing_count} file(s) are missing from storage.",
-                level='error'
+                level="error",
             )
 
     check_file_existence.short_description = "Check if files exist in storage"
@@ -256,21 +268,21 @@ class FileAdmin(admin.ModelAdmin):
                 self.message_user(
                     request,
                     f"Error regenerating metadata for {file_obj.title}: {str(e)}",
-                    level='error'
+                    level="error",
                 )
 
         if success_count > 0:
             self.message_user(
                 request,
                 f"Successfully regenerated metadata for {success_count} file(s).",
-                level='success'
+                level="success",
             )
 
         if error_count > 0:
             self.message_user(
                 request,
                 f"Failed to regenerate metadata for {error_count} file(s).",
-                level='error'
+                level="error",
             )
 
     regenerate_metadata.short_description = "Regenerate metadata"
@@ -284,18 +296,19 @@ class FileAdmin(admin.ModelAdmin):
 
         # Calculate statistics
         stats = File.objects.aggregate(
-            total_count=Count('id'),
-            total_size=Sum('size'),
+            total_count=Count("id"),
+            total_size=Sum("size"),
         )
 
         # Category breakdown
-        category_stats = File.objects.values('file_category').annotate(
-            count=Count('id'),
-            total_size=Sum('size')
-        ).order_by('-count')
+        category_stats = (
+            File.objects.values("file_category")
+            .annotate(count=Count("id"), total_size=Sum("size"))
+            .order_by("-count")
+        )
 
-        extra_context['stats'] = stats
-        extra_context['category_stats'] = category_stats
+        extra_context["stats"] = stats
+        extra_context["category_stats"] = category_stats
 
         return super().changelist_view(request, extra_context)
 
@@ -307,7 +320,9 @@ class FileAdmin(admin.ModelAdmin):
         try:
             # Clean will be called automatically by the form
             super().save_model(request, obj, form, change)
-            self.message_user(request, f"File '{obj.title}' saved successfully.", level='success')
+            self.message_user(
+                request, f"File '{obj.title}' saved successfully.", level="success"
+            )
         except Exception as e:
-            self.message_user(request, f"Error saving file: {str(e)}", level='error')
+            self.message_user(request, f"Error saving file: {str(e)}", level="error")
             raise

@@ -3,20 +3,20 @@ from files.models import File
 
 
 class Command(BaseCommand):
-    help = 'Regenerate metadata for all files'
+    help = "Regenerate metadata for all files"
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--category',
+            "--category",
             type=str,
-            help='Only regenerate metadata for specific category (image, video, etc.)',
+            help="Only regenerate metadata for specific category (image, video, etc.)",
         )
 
     def handle(self, *args, **options):
         files = File.objects.all()
 
-        if options['category']:
-            files = files.filter(file_category=options['category'])
+        if options["category"]:
+            files = files.filter(file_category=options["category"])
             self.stdout.write(f"Filtering by category: {options['category']}")
 
         total = files.count()
@@ -38,9 +38,5 @@ class Command(BaseCommand):
                 )
 
         self.stdout.write(
-            self.style.SUCCESS(
-                f"\nCompleted! Success: {success}, Failed: {failed}"
-            )
+            self.style.SUCCESS(f"\nCompleted! Success: {success}, Failed: {failed}")
         )
-
-

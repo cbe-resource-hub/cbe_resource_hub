@@ -35,13 +35,12 @@ class SlugRedirectMixin(models.Model):
                     # CRITICAL: Clear any existing redirects for the new slug
                     # This handles the case where we're changing BACK to a previous slug
                     from .models import SlugRedirect
+
                     SlugRedirect.clear_for_slug(new_slug)
 
                     # Create the redirect (this handles chain prevention internally)
                     SlugRedirect.create_redirect(
-                        instance=self,
-                        old_slug=old_slug,
-                        new_slug=new_slug
+                        instance=self, old_slug=old_slug, new_slug=new_slug
                     )
 
                     # Clear ALL caches for both old and new slugs
@@ -54,7 +53,7 @@ class SlugRedirectMixin(models.Model):
         super().save(*args, **kwargs)
 
         # Clear cache for new slug after save
-        if hasattr(self, 'slug') and self.slug:
+        if hasattr(self, "slug") and self.slug:
             self._clear_slug_cache(self.slug)
 
     def _clear_all_slug_caches(self, slug):
@@ -70,7 +69,7 @@ class SlugRedirectMixin(models.Model):
 
         # Clear specific cache keys
         cache_keys = [
-            f'slug_redirect_{slug}',  # CRITICAL: Clear redirect cache
+            f"slug_redirect_{slug}",  # CRITICAL: Clear redirect cache
             f"{app_label}:{model_name}:{slug}",
         ]
         cache.delete_many(cache_keys)
@@ -92,6 +91,7 @@ class SlugRedirectMixin(models.Model):
                 redis_conn.delete(*all_keys)
         except Exception as e:
             import logging
+
             logging.error(f"Error clearing Redis cache for slug {slug}: {e}")
 
         # Call the custom cache clear method
@@ -108,7 +108,7 @@ class SlugRedirectMixin(models.Model):
 
         # Clear specific cache keys
         cache_keys = [
-            f'slug_redirect_{slug}',  # CRITICAL: Clear redirect cache
+            f"slug_redirect_{slug}",  # CRITICAL: Clear redirect cache
             f"{app_label}:{model_name}:{slug}",
         ]
 

@@ -85,4 +85,3 @@ class ResourceCommentAdmin(admin.ModelAdmin):
         queryset.update(is_approved=True)
 
     approve_comments.short_description = "Approve selected comments"
-

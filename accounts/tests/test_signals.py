@@ -31,17 +31,15 @@ from accounts.tests.base import AccountsBaseTestcase
 
 # ── ensure_superuser_email_verified ───────────────────────────────────────────
 
-class EnsureSuperuserEmailVerifiedTests(TestCase):
 
+class EnsureSuperuserEmailVerifiedTests(TestCase):
     # ── new superuser ─────────────────────────────────────────────────────────
 
     def test_creates_verified_email_address_for_new_superuser(self):
         user = CustomUser.objects.create_superuser(
             email="super1@example.com", password="pass"
         )
-        self.assertTrue(
-            EmailAddress.objects.filter(user=user, verified=True).exists()
-        )
+        self.assertTrue(EmailAddress.objects.filter(user=user, verified=True).exists())
 
     def test_email_address_is_marked_primary_for_new_superuser(self):
         user = CustomUser.objects.create_superuser(
@@ -129,6 +127,7 @@ class EnsureSuperuserEmailVerifiedTests(TestCase):
         user.email = ""
         try:
             from accounts.signals import ensure_superuser_email_verified
+
             ensure_superuser_email_verified(
                 sender=CustomUser, instance=user, created=False
             )
@@ -143,8 +142,8 @@ class EnsureSuperuserEmailVerifiedTests(TestCase):
             email="robust@example.com", password="pass"
         )
         with patch(
-                "accounts.signals.EmailAddress.objects.get_or_create",
-                side_effect=Exception("DB exploded"),
+            "accounts.signals.EmailAddress.objects.get_or_create",
+            side_effect=Exception("DB exploded"),
         ):
             try:
                 user.save()
@@ -154,11 +153,12 @@ class EnsureSuperuserEmailVerifiedTests(TestCase):
 
 # ── reset_must_change_password ────────────────────────────────────────────────
 
-class ResetMustChangePasswordTests(AccountsBaseTestcase):
 
+class ResetMustChangePasswordTests(AccountsBaseTestcase):
     def _fire_password_changed(self, user):
         """Directly invoke the signal handler (avoids needing a real password change flow)."""
         from accounts.signals import reset_must_change_password
+
         request = RequestFactory().post("/")
         reset_must_change_password(sender=None, request=request, user=user)
 
@@ -195,6 +195,7 @@ class ResetMustChangePasswordTests(AccountsBaseTestcase):
         """Graceful handling if must_change_password attr is absent (getattr guard)."""
         mock_user = MagicMock(spec=[])  # spec with no attributes
         from accounts.signals import reset_must_change_password
+
         request = RequestFactory().post("/")
         try:
             reset_must_change_password(sender=None, request=request, user=mock_user)
@@ -204,8 +205,8 @@ class ResetMustChangePasswordTests(AccountsBaseTestcase):
 
 # ── generate_username_from_email ──────────────────────────────────────────────
 
-class GenerateUsernameFromEmailTests(TestCase):
 
+class GenerateUsernameFromEmailTests(TestCase):
     def test_username_auto_generated_on_create(self):
         user = CustomUser.objects.create_user(
             email="alice@example.com", password="pass"
@@ -230,9 +231,7 @@ class GenerateUsernameFromEmailTests(TestCase):
         user1 = CustomUser.objects.create_user(
             email="dave@example.com", password="pass"
         )
-        user2 = CustomUser.objects.create_user(
-            email="dave@other.com", password="pass"
-        )
+        user2 = CustomUser.objects.create_user(email="dave@other.com", password="pass")
         self.assertNotEqual(user1.username, user2.username)
 
     def test_username_generated_for_email_with_special_characters(self):
@@ -245,9 +244,7 @@ class GenerateUsernameFromEmailTests(TestCase):
 
     def test_username_generated_for_unicode_email(self):
         """Non-ASCII local-parts fall back to 'user' or a safe slug."""
-        user = CustomUser.objects.create_user(
-            email="用户@example.com", password="pass"
-        )
+        user = CustomUser.objects.create_user(email="用户@example.com", password="pass")
         self.assertNotEqual(user.username, "")
 
     def test_username_not_generated_when_email_absent(self):
@@ -256,6 +253,7 @@ class GenerateUsernameFromEmailTests(TestCase):
         an existing username with a bad slug.
         """
         from accounts.signals import generate_username_from_email
+
         instance = CustomUser(email="", username="existing")
         generate_username_from_email(sender=CustomUser, instance=instance)
         self.assertEqual(instance.username, "existing")
@@ -268,9 +266,7 @@ class GenerateUsernameFromEmailTests(TestCase):
         self.assertLessEqual(len(user.username), 150)
 
     def test_saving_again_does_not_change_existing_username(self):
-        user = CustomUser.objects.create_user(
-            email="eve@example.com", password="pass"
-        )
+        user = CustomUser.objects.create_user(email="eve@example.com", password="pass")
         original_username = user.username
         user.first_name = "Eve"
         user.save(update_fields=["first_name"])

@@ -18,7 +18,6 @@ _LIST_CACHE_KEY = "resources:academic_sessions"
 
 
 class AcademicSessionSignalTests(TestCase):
-
     def setUp(self):
         cache.clear()
         self.year = Year.objects.create(year=2040)
@@ -66,7 +65,6 @@ class AcademicSessionSignalTests(TestCase):
 
 
 class TermSignalTests(TestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -86,7 +84,6 @@ class TermSignalTests(TestCase):
 
 
 class YearSignalTests(TestCase):
-
     def setUp(self):
         cache.clear()
 

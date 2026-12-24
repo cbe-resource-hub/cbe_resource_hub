@@ -40,6 +40,7 @@ def clear_home_stats_on_resource_change(sender, instance, **kwargs):
     deleted — keeps total_resources, total_downloads, and per-type counts fresh.
     """
     from resources.cache import clear_home_stats_cache
+
     clear_home_stats_cache()
     # Also clear the per-slug object cache for this resource
     if instance.slug:

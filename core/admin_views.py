@@ -16,7 +16,9 @@ class AdminYearListView(IsAdminMixin, ListView):
 class AdminYearCreateView(IsAdminMixin, CreateView):
     model = Year
     template_name = "admin/generic_form.html"
-    fields = ["year", ]
+    fields = [
+        "year",
+    ]
     success_url = reverse_lazy("management:year_list")
 
     def get_context_data(self, **kwargs):
@@ -34,7 +36,9 @@ class AdminYearCreateView(IsAdminMixin, CreateView):
 class AdminYearUpdateView(IsAdminMixin, UpdateView):
     model = Year
     template_name = "admin/generic_form.html"
-    fields = ["year", ]
+    fields = [
+        "year",
+    ]
     success_url = reverse_lazy("management:year_list")
 
     def get_context_data(self, **kwargs):
@@ -69,7 +73,9 @@ class AdminTermCreateView(IsAdminMixin, CreateView):
     model = Term
     template_name = "admin/generic_form.html"
     success_url = reverse_lazy("management:term_list")
-    fields = ["term_number", ]
+    fields = [
+        "term_number",
+    ]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -87,7 +93,9 @@ class AdminTermUpdateView(IsAdminMixin, UpdateView):
     model = Term
     template_name = "admin/generic_form.html"
     success_url = reverse_lazy("management:term_list")
-    fields = ["term_number", ]
+    fields = [
+        "term_number",
+    ]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -119,7 +127,10 @@ class AdminAcademicSessionListView(IsAdminMixin, ListView):
 
 class AdminAcademicSessionCreateView(IsAdminMixin, CreateView):
     model = AcademicSession
-    fields = ["current_year", "current_term", ]
+    fields = [
+        "current_year",
+        "current_term",
+    ]
     template_name = "admin/generic_form.html"
     success_url = reverse_lazy("management:academic_session_list")
 
@@ -138,7 +149,10 @@ class AdminAcademicSessionCreateView(IsAdminMixin, CreateView):
 class AdminAcademicSessionUpdateView(IsAdminMixin, UpdateView):
     model = AcademicSession
     template_name = "admin/generic_form.html"
-    fields = ["current_year", "current_term", ]
+    fields = [
+        "current_year",
+        "current_term",
+    ]
     success_url = reverse_lazy("management:academic_session_list")
 
     def get_context_data(self, **kwargs):

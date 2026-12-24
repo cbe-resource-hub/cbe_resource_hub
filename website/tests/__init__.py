@@ -11,7 +11,6 @@ from website.tests.test_views import (
     ContactViewTests,
     EmailSubscriptionViewTests,
     PartnerListViewTests,
-    HealthCheckViewTests,
     FAQPageViewTests,
     TestimonialsPageViewTests,
     HomePageFAQTestimonialContextTests,
@@ -59,6 +58,14 @@ from website.tests.test_cache import CacheInvalidationTests
 
 from website.tests.test_sanitization import SanitizationTests
 
+from website.tests.test_manual_backup import ManualBackupCommandTest
+
+from website.tests.test_restore_backup import RestoreBackupCommandTest
+
+from website.tests.test_health_checks import HealthChecksTest
+
+from website.tests.test_check_health import CheckHealthCommandTest
+
 __all__ = [
     # Models
     "ContactMessageModelTests",
@@ -74,7 +81,6 @@ __all__ = [
     "ContactViewTests",
     "EmailSubscriptionViewTests",
     "PartnerListViewTests",
-    "HealthCheckViewTests",
     "FAQPageViewTests",
     "TestimonialsPageViewTests",
     "HomePageFAQTestimonialContextTests",
@@ -121,4 +127,10 @@ __all__ = [
     "AdminBlogCommentListViewTests",
     "AdminBlogCommentUpdateViewTests",
     "AdminBlogCommentDeleteViewTests",
+    # Backup & Restore Command Tests
+    "ManualBackupCommandTest",
+    "RestoreBackupCommandTest",
+    # Health Check Test
+    "HealthChecksTest",
+    "CheckHealthCommandTest",
 ]

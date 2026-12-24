@@ -14,8 +14,8 @@ from cms.tests.base import CMSBaseTestCase
 
 # ── MenuForm ──────────────────────────────────────────────────────────────────
 
-class MenuFormTests(CMSBaseTestCase):
 
+class MenuFormTests(CMSBaseTestCase):
     def test_valid_form_is_valid(self):
         form = MenuForm(data={"name": "Sidebar"})
         self.assertTrue(form.is_valid(), form.errors)
@@ -50,8 +50,8 @@ class MenuFormTests(CMSBaseTestCase):
 
 # ── SiteSettingForm ────────────────────────────────────────────────────────────
 
-class SiteSettingFormTests(CMSBaseTestCase):
 
+class SiteSettingFormTests(CMSBaseTestCase):
     def test_valid_form_is_valid(self):
         form = SiteSettingForm(data={"key": "new_unique_key", "value": "some value"})
         self.assertTrue(form.is_valid(), form.errors)
@@ -87,7 +87,9 @@ class SiteSettingFormTests(CMSBaseTestCase):
         self.assertEqual(widget.attrs.get("x-ref"), "realValueInput")
 
     def test_valid_form_saves_site_setting(self):
-        form = SiteSettingForm(data={"key": "test_unique_key_xyz", "value": "test value"})
+        form = SiteSettingForm(
+            data={"key": "test_unique_key_xyz", "value": "test value"}
+        )
         self.assertTrue(form.is_valid())
         setting = form.save()
         self.assertEqual(setting.key, "test_unique_key_xyz")
@@ -96,8 +98,8 @@ class SiteSettingFormTests(CMSBaseTestCase):
 
 # ── MenuItemForm ───────────────────────────────────────────────────────────────
 
-class MenuItemFormTests(CMSBaseTestCase):
 
+class MenuItemFormTests(CMSBaseTestCase):
     def _valid_data(self, **overrides):
         data = {
             "menu": self.primary_menu.pk,

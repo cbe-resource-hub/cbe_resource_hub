@@ -12,7 +12,7 @@ def slug_to_title(slug: str) -> str:
 
 
 def unique_slug_generator(slug: str, max_length: int, model: models.Model) -> str:
-    candidate = slug[:max_length - 2]
+    candidate = slug[: max_length - 2]
     if not model.objects.filter(slug=candidate).exists():
         return candidate
     counter = 1

@@ -3,6 +3,7 @@ website/tests/base.py
 
 Shared fixtures for all website tests.
 """
+
 from django.test import TestCase
 
 from accounts.models import CustomUser
@@ -13,11 +14,13 @@ from website.models import ContactMessage, Partner, EmailSubscriber
 
 def make_pdf(name="web_test.pdf"):
     from django.core.files.uploadedfile import SimpleUploadedFile
-    return SimpleUploadedFile(name, b"%PDF-1.4 website test", content_type="application/pdf")
+
+    return SimpleUploadedFile(
+        name, b"%PDF-1.4 website test", content_type="application/pdf"
+    )
 
 
 class WebsiteBaseTestCase(TestCase):
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

@@ -13,31 +13,6 @@ from core.models import TimeStampedModel
 from validators import validate_image_file
 
 
-class PublicFilesStorageCallable:
-    """
-    Callable that returns the appropriate storage backend for files.
-    This is evaluated at runtime, not at class definition time.
-    """
-
-    def __call__(self):
-
-        # In tests, always use FileSystemStorage
-        if "pytest" in sys.modules or "test" in sys.argv:
-            return FileSystemStorage()
-
-        try:
-            return storages["public_files"]
-        except (KeyError, AttributeError):
-            # Fallback to default storage
-            return storages["default"]
-
-    def deconstruct(self):
-        """
-        Allow Django to serialize this for migrations.
-        """
-        return ("seo.models.PublicFilesStorageCallable", [], {})
-
-
 class SEOModel(TimeStampedModel, models.Model):
     """
     Abstract base model for SEO fields.
@@ -46,7 +21,6 @@ class SEOModel(TimeStampedModel, models.Model):
 
     featured_image = models.ImageField(
         upload_to="featured_images/%Y/%m/",
-        storage=PublicFilesStorageCallable(),
         null=True,
         blank=True,
         validators=[validate_image_file],

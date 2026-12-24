@@ -17,7 +17,7 @@ class AdminEducationLevelListView(IsAdminMixin, ListView):
         "add_url": "management:level_add",
         "edit_url": "management:level_edit",
         "delete_url": "management:level_delete",
-        "columns": [("Name", "name"), ("Slug", "slug"), ("Order", "order")]
+        "columns": [("Name", "name"), ("Slug", "slug"), ("Order", "order")],
     }
 
 
@@ -64,7 +64,7 @@ class AdminGradeListView(IsAdminMixin, ListView):
         "add_url": "management:grade_add",
         "edit_url": "management:grade_edit",
         "delete_url": "management:grade_delete",
-        "columns": [("Name", "name"), ("Level", "level"), ("Order", "order")]
+        "columns": [("Name", "name"), ("Level", "level"), ("Order", "order")],
     }
 
 
@@ -111,7 +111,7 @@ class AdminLearningAreaListView(IsAdminMixin, ListView):
         "add_url": "management:learningarea_add",
         "edit_url": "management:learningarea_edit",
         "delete_url": "management:learningarea_delete",
-        "columns": [("Name", "name"), ("Slug", "slug")]
+        "columns": [("Name", "name"), ("Slug", "slug")],
     }
 
 
