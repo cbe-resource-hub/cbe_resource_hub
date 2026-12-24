@@ -14,7 +14,6 @@ from core.models import AcademicSession, Term, Year
 
 
 class CoreBaseTestCase(TestCase):
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

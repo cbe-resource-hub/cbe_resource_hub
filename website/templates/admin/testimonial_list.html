@@ -1,6 +1,11 @@
 {% extends "admin/base_admin.html" %}
-
+{% load static %}
 {% block title %}Testimonials{% endblock %}
+
+{% block extra_head %}
+    <link href="{% static 'css/custom-datatables-styles.css' %}" rel="stylesheet">
+    <link href="{% static 'css/simple-datatables.min.css' %}" rel="stylesheet">
+{% endblock %}
 
 {% block admin_content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -128,6 +133,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/simple-datatables.min.js' %}" defer></script>
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     const table = document.getElementById('testimonialsTable');

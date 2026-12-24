@@ -4,26 +4,33 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('website', '0008_partner_focus_keyword'),
+        ("website", "0008_partner_focus_keyword"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='EmailSubscriber',
+            name="EmailSubscriber",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('full_name', models.CharField(blank=True, default='', max_length=255)),
-                ('email', models.EmailField(max_length=254, unique=True)),
-                ('opted_out', models.BooleanField(default=False)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("full_name", models.CharField(blank=True, default="", max_length=255)),
+                ("email", models.EmailField(max_length=254, unique=True)),
+                ("opted_out", models.BooleanField(default=False)),
             ],
             options={
-                'verbose_name': 'Email Subscriber',
-                'verbose_name_plural': 'Email Subscribers',
-                'ordering': ['-created_at'],
+                "verbose_name": "Email Subscriber",
+                "verbose_name_plural": "Email Subscribers",
+                "ordering": ["-created_at"],
             },
         ),
     ]

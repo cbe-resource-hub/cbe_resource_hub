@@ -25,7 +25,6 @@ from resources.tests.base import ResourceBaseTestCase
 
 
 class GetLearningAreasTests(ResourceBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -51,6 +50,7 @@ class GetLearningAreasTests(ResourceBaseTestCase):
         # We verify this indirectly: clear the cache, patch the queryset to return
         # an empty result, and confirm the key is still None afterwards.
         from unittest.mock import patch
+
         cache.delete("resources:learning_areas")
         empty_qs = LearningArea.objects.none()
         # Make objects.all() return an empty queryset so the exists() check fails
@@ -61,7 +61,6 @@ class GetLearningAreasTests(ResourceBaseTestCase):
 
 
 class GetGradesTests(ResourceBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -83,7 +82,6 @@ class GetGradesTests(ResourceBaseTestCase):
 
 
 class GetEducationLevelsTests(ResourceBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -105,7 +103,6 @@ class GetEducationLevelsTests(ResourceBaseTestCase):
 
 
 class GetResourceTypesTests(TestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -133,7 +130,6 @@ class GetResourceTypesTests(TestCase):
 
 
 class GetSlugBasedObjectTests(ResourceBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -156,6 +152,7 @@ class GetSlugBasedObjectTests(ResourceBaseTestCase):
 
     def test_missing_slug_raises_404(self):
         from django.http import Http404
+
         with self.assertRaises(Http404):
             get_slug_based_object_or_404_with_cache(EducationLevel, "nonexistent-slug")
 
@@ -164,12 +161,13 @@ class GetSlugBasedObjectTests(ResourceBaseTestCase):
         self.assertEqual(obj.pk, self.grade.pk)
 
     def test_works_for_learning_area_model(self):
-        obj = get_slug_based_object_or_404_with_cache(LearningArea, self.learning_area.slug)
+        obj = get_slug_based_object_or_404_with_cache(
+            LearningArea, self.learning_area.slug
+        )
         self.assertEqual(obj.pk, self.learning_area.pk)
 
 
 class GetAcademicSessionsTests(ResourceBaseTestCase):
-
     def setUp(self):
         cache.clear()
 

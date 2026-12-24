@@ -5,11 +5,10 @@ from accounts.tests.base import AccountsBaseTestcase
 
 
 class TestUserCreation(AccountsBaseTestcase):
-
     def test_create_user(self):
         self.assertIsNotNone(self.user)
         self.assertEqual(self.user.email, "testuser1@example.com")
-        self.assertEqual(self.user.role, 'user')
+        self.assertEqual(self.user.role, "user")
 
         self.assertEqual(self.user.is_vendor, False)
 
@@ -24,7 +23,7 @@ class TestUserCreation(AccountsBaseTestcase):
     def test_create_superuser(self):
         self.assertIsNotNone(self.admin)
         self.assertEqual(self.admin.email, "admin@example.com")
-        self.assertEqual(self.admin.role, 'admin')
+        self.assertEqual(self.admin.role, "admin")
         self.assertEqual(self.admin.is_vendor, False)
         self.assertEqual(self.admin.is_staff, True)
         self.assertEqual(self.admin.is_superuser, True)
@@ -36,7 +35,7 @@ class TestUserCreation(AccountsBaseTestcase):
     def test_create_vendor(self):
         self.assertIsNotNone(self.vendor)
         self.assertEqual(self.vendor.email, "vendor@example.com")
-        self.assertEqual(self.vendor.role, 'vendor')
+        self.assertEqual(self.vendor.role, "vendor")
 
         self.assertEqual(self.vendor.is_vendor, True)
 

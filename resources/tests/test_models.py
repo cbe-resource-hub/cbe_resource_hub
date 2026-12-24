@@ -18,8 +18,8 @@ from resources.tests.base import ResourceBaseTestCase, make_pdf
 
 # ── EducationLevel ─────────────────────────────────────────────────────────────
 
-class EducationLevelModelTests(ResourceBaseTestCase):
 
+class EducationLevelModelTests(ResourceBaseTestCase):
     def test_created(self):
         self.assertIsNotNone(self.level.pk)
 
@@ -49,8 +49,8 @@ class EducationLevelModelTests(ResourceBaseTestCase):
 
 # ── Grade ──────────────────────────────────────────────────────────────────────
 
-class GradeModelTests(ResourceBaseTestCase):
 
+class GradeModelTests(ResourceBaseTestCase):
     def test_created(self):
         self.assertIsNotNone(self.grade.pk)
 
@@ -70,6 +70,7 @@ class GradeModelTests(ResourceBaseTestCase):
 
     def test_level_fk_on_delete_protect(self):
         from django.db.models import ProtectedError
+
         with self.assertRaises(ProtectedError):
             self.level.delete()
 
@@ -90,8 +91,8 @@ class GradeModelTests(ResourceBaseTestCase):
 
 # ── LearningArea ───────────────────────────────────────────────────────────────
 
-class LearningAreaModelTests(ResourceBaseTestCase):
 
+class LearningAreaModelTests(ResourceBaseTestCase):
     def test_created(self):
         self.assertIsNotNone(self.learning_area.pk)
 
@@ -120,8 +121,8 @@ class LearningAreaModelTests(ResourceBaseTestCase):
 
 # ── ResourceItem ───────────────────────────────────────────────────────────────
 
-class ResourceItemModelTests(ResourceBaseTestCase):
 
+class ResourceItemModelTests(ResourceBaseTestCase):
     def test_created(self):
         self.assertIsNotNone(self.resource.pk)
 
@@ -212,16 +213,19 @@ class ResourceItemModelTests(ResourceBaseTestCase):
 
     def test_grade_protected_from_delete_with_resource(self):
         from django.db.models import ProtectedError
+
         with self.assertRaises(ProtectedError):
             self.grade.delete()
 
     def test_learning_area_protected_from_delete_with_resource(self):
         from django.db.models import ProtectedError
+
         with self.assertRaises(ProtectedError):
             self.learning_area.delete()
 
     def test_academic_session_delete_sets_null(self):
         from core.models import AcademicSession, Year, Term
+
         y = Year.objects.create(year=2095)
         t = Term.objects.create(term_number=7)
         s = AcademicSession.objects.create(current_year=y, current_term=t)

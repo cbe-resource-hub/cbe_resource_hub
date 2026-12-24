@@ -12,6 +12,7 @@ SocialAccountAdapter
   • Connects Google OAuth accounts to existing email accounts automatically.
   • Populates first_name / last_name from the Google profile.
 """
+
 from __future__ import annotations
 
 import unicodedata
@@ -62,7 +63,9 @@ class AccountAdapter(DefaultAccountAdapter):
         base = _slugify_username(user.email)
         user.username = _unique_username(base)
 
-    def save_user(self, request: HttpRequest, user: Any, form: Any, commit: bool = True) -> Any:  # type: ignore[override]
+    def save_user(
+        self, request: HttpRequest, user: Any, form: Any, commit: bool = True
+    ) -> Any:  # type: ignore[override]
         user = super().save_user(request, user, form, commit=False)
         # Ensure username is always set (in case populate_username wasn't called)
         if not user.username:

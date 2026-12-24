@@ -8,6 +8,7 @@ hammering the database on every page load.
 Register in settings.py → TEMPLATES[0]['OPTIONS']['context_processors']:
     'cms.context_processors.global_settings',
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -62,9 +63,7 @@ def global_settings(request) -> dict[str, Any]:
             )
         )
         # Build a slug-keyed dict so templates can do {{ menus.primary_header }}
-        menus = {
-            menu.name.lower().replace(" ", "_"): menu for menu in menu_qs
-        }
+        menus = {menu.name.lower().replace(" ", "_"): menu for menu in menu_qs}
         # Only cache if we actually have menus; otherwise re-query next request
         # so newly created menus show up without waiting for TTL expiry.
         if menus:

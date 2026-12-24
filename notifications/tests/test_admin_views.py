@@ -10,21 +10,23 @@ Tests for notifications/admin_views.py:
     missing pk returns 404, GET not allowed
 """
 
+import logging
 from unittest.mock import patch
 
 from django.urls import reverse
 
-from notifications.models import Notification
+from notifications.models import NotificationLog as Notification
 from notifications.tests.base import NotificationBaseTestCase
 
+logger = logging.getLogger(__name__)
 
-_TASK_PATCH = "notifications.admin_views.send_notification_task"
+_TASK_PATCH = "notifications.admin_views.send_notification_email"
 
 
 # ── Access Control ─────────────────────────────────────────────────────────────
 
-class StaffRequiredMixinTests(NotificationBaseTestCase):
 
+class StaffRequiredMixinTests(NotificationBaseTestCase):
     def test_anonymous_denied_notification_list(self):
         r = self.client.get(reverse("management:notification_list"))
         self.assertIn(r.status_code, [302, 403])
@@ -47,8 +49,8 @@ class StaffRequiredMixinTests(NotificationBaseTestCase):
 
 # ── AdminNotificationListView ──────────────────────────────────────────────────
 
-class AdminNotificationListViewTests(NotificationBaseTestCase):
 
+class AdminNotificationListViewTests(NotificationBaseTestCase):
     def setUp(self):
         self.login_as_staff()
         self.url = reverse("management:notification_list")
@@ -84,8 +86,8 @@ class AdminNotificationListViewTests(NotificationBaseTestCase):
 
 # ── AdminNotificationRetryView ─────────────────────────────────────────────────
 
-class AdminNotificationRetryViewTests(NotificationBaseTestCase):
 
+class AdminNotificationRetryViewTests(NotificationBaseTestCase):
     def setUp(self):
         self.login_as_staff()
 
@@ -134,8 +136,8 @@ class AdminNotificationRetryViewTests(NotificationBaseTestCase):
 
 # ── AdminNotificationDeleteView ────────────────────────────────────────────────
 
-class AdminNotificationDeleteViewTests(NotificationBaseTestCase):
 
+class AdminNotificationDeleteViewTests(NotificationBaseTestCase):
     def setUp(self):
         self.login_as_staff()
 
@@ -158,7 +160,7 @@ class AdminNotificationDeleteViewTests(NotificationBaseTestCase):
         self.assertTrue(Notification.objects.filter(pk=n.pk).exists())
 
     def test_delete_retrying_notification_is_blocked(self):
-        n = self.make_notification(status=Notification.Status.RETRYING)
+        n = self.make_notification(status=Notification.Status.SCHEDULED)
         self.client.post(self._delete_url(n.pk))
         self.assertTrue(Notification.objects.filter(pk=n.pk).exists())
 

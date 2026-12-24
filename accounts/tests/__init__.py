@@ -1,22 +1,37 @@
 from .test_adapters import (
-    SlugifyUsernameTests, UniqueUsernameTests, AccountAdapterPopulateUsernameTests,
-    AccountAdapterSaveUserTests, SocialAccountAdapterPreSocialLoginTests, SocialAccountAdapterPopulateUserTests,
+    SlugifyUsernameTests,
+    UniqueUsernameTests,
+    AccountAdapterPopulateUsernameTests,
+    AccountAdapterSaveUserTests,
+    SocialAccountAdapterPreSocialLoginTests,
+    SocialAccountAdapterPopulateUserTests,
 )
 from .test_admin_views import (
-    IsAdminMixinTests, AdminUserListViewTests, AdminUserCreateViewTests, AdminUserUpdateViewTests,
-    AdminUserDeleteViewTests, AdminUserBulkToggleViewTests
+    IsAdminMixinTests,
+    AdminUserListViewTests,
+    AdminUserCreateViewTests,
+    AdminUserUpdateViewTests,
+    AdminUserDeleteViewTests,
+    AdminUserBulkToggleViewTests,
 )
 from .test_django_admin import (
-    CustomUserAdminRegistrationTests, CustomUserAdminConfigTests, CustomUserAdminChangelistTests,
-    CustomUserAdminChangeFormTests, CustomUserAdminAddFormTests,
+    CustomUserAdminRegistrationTests,
+    CustomUserAdminConfigTests,
+    CustomUserAdminChangelistTests,
+    CustomUserAdminChangeFormTests,
+    CustomUserAdminAddFormTests,
 )
 from .test_forms import ProfileFormTestCase
 from .test_models import TestUserCreation
 from .test_signals import (
-    EnsureSuperuserEmailVerifiedTests, ResetMustChangePasswordTests, GenerateUsernameFromEmailTests
+    EnsureSuperuserEmailVerifiedTests,
+    ResetMustChangePasswordTests,
+    GenerateUsernameFromEmailTests,
 )
 from .test_views import (
-    AccountsProfileViewTests, AccountsBecomeVendorViewTests, AccountsDashboardViewTests
+    AccountsProfileViewTests,
+    AccountsBecomeVendorViewTests,
+    AccountsDashboardViewTests,
 )
 
 __all__ = [

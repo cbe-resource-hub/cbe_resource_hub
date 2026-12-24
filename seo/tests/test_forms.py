@@ -14,7 +14,6 @@ from seo.forms import SlugRedirectForm
 
 
 class SlugRedirectFormTests(TestCase):
-
     def _valid_data(self, **overrides):
         data = {"old_slug": "old-page", "new_slug": "new-page"}
         data.update(overrides)
@@ -40,11 +39,13 @@ class SlugRedirectFormTests(TestCase):
 
     def test_old_slug_widget_is_textarea(self):
         from django import forms as dj_forms
+
         form = SlugRedirectForm()
         self.assertIsInstance(form.fields["old_slug"].widget, dj_forms.Textarea)
 
     def test_new_slug_widget_is_textarea(self):
         from django import forms as dj_forms
+
         form = SlugRedirectForm()
         self.assertIsInstance(form.fields["new_slug"].widget, dj_forms.Textarea)
 
@@ -75,7 +76,10 @@ class SlugRedirectFormTests(TestCase):
     def test_valid_form_saves_redirect(self):
         from django.contrib.contenttypes.models import ContentType
         from resources.models import EducationLevel
-        form = SlugRedirectForm(data=self._valid_data(old_slug="form-old", new_slug="form-new"))
+
+        form = SlugRedirectForm(
+            data=self._valid_data(old_slug="form-old", new_slug="form-new")
+        )
         self.assertTrue(form.is_valid())
         redirect = form.save(commit=False)
         # Manually assign required GenericFK fields before full save
@@ -84,4 +88,5 @@ class SlugRedirectFormTests(TestCase):
         redirect.object_id = 1
         redirect.save()
         from seo.models import SlugRedirect
+
         self.assertTrue(SlugRedirect.objects.filter(old_slug="form-old").exists())

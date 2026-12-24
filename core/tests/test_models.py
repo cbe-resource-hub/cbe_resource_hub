@@ -23,8 +23,8 @@ from core.tests.base import CoreBaseTestCase
 
 # ── Term ─────────────────────────────────────────────────────────────────────
 
-class TermModelTests(CoreBaseTestCase):
 
+class TermModelTests(CoreBaseTestCase):
     def test_term_created(self):
         self.assertIsNotNone(self.term.pk)
 
@@ -52,8 +52,8 @@ class TermModelTests(CoreBaseTestCase):
 
 # ── Year ─────────────────────────────────────────────────────────────────────
 
-class YearModelTests(CoreBaseTestCase):
 
+class YearModelTests(CoreBaseTestCase):
     def test_year_created(self):
         self.assertIsNotNone(self.year.pk)
 
@@ -76,14 +76,15 @@ class YearModelTests(CoreBaseTestCase):
 
     def test_default_year_is_current_year(self):
         from datetime import datetime
+
         y = Year.objects.create(year=datetime.now().year + 5)
         self.assertIsNotNone(y.year)
 
 
 # ── AcademicSession ───────────────────────────────────────────────────────────
 
-class AcademicSessionModelTests(CoreBaseTestCase):
 
+class AcademicSessionModelTests(CoreBaseTestCase):
     def test_session_created(self):
         self.assertIsNotNone(self.session.pk)
 
@@ -127,6 +128,7 @@ class AcademicSessionModelTests(CoreBaseTestCase):
         """Passing None for a FK raises before the DB even sees the row,
         because AcademicSession.save() accesses current_year to build the slug."""
         from django.core.exceptions import ObjectDoesNotExist
+
         with self.assertRaises((IntegrityError, ObjectDoesNotExist, ValueError)):
             AcademicSession.objects.create(
                 current_year=None,
@@ -136,6 +138,7 @@ class AcademicSessionModelTests(CoreBaseTestCase):
     def test_null_term_raises(self):
         """Same as above for current_term."""
         from django.core.exceptions import ObjectDoesNotExist
+
         with self.assertRaises((IntegrityError, ObjectDoesNotExist, ValueError)):
             AcademicSession.objects.create(
                 current_year=self.year,
@@ -175,6 +178,7 @@ class AcademicSessionModelTests(CoreBaseTestCase):
 
 # ── TimeStampedModel ─────────────────────────────────────────────────────────
 
+
 class TimeStampedModelTests(TestCase):
     """Term inherits TimeStampedModel; use it as a proxy."""
 
@@ -188,6 +192,7 @@ class TimeStampedModelTests(TestCase):
 
     def test_updated_at_changes_on_save(self):
         import time
+
         t = Term.objects.create(term_number=52)
         original_updated = t.updated_at
         time.sleep(0.05)

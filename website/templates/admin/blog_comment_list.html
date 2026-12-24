@@ -1,5 +1,11 @@
 {% extends "admin/base_admin.html" %}
+{% load static %}
 {% block title %}Blog Comments{% endblock %}
+
+{% block extra_head %}
+    <link href="{% static 'css/custom-datatables-styles.css' %}" rel="stylesheet">
+    <link href="{% static 'css/simple-datatables.min.css' %}" rel="stylesheet">
+{% endblock extra_head %}
 
 {% block admin_content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -87,3 +93,24 @@
 
 </div>
 {% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/simple-datatables.min.js' %}" defer></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Find elements wrapped in the Datatable pattern or with a specific ID.
+        // Easiest is to target `#dataTable` or `.datatable`
+        const table = document.querySelector("#dataTable");
+        if (table) {
+            new simpleDatatables.DataTable(table, {
+                searchable: true,
+                fixedHeight: false,
+                perPage: 15,
+                perPageSelect: [15, 30, 50, 100],
+            });
+        }
+      });
+</script>
+
+{% endblock extra_scripts %}

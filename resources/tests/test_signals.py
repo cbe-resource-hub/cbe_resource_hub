@@ -15,7 +15,6 @@ from resources.tests.base import ResourceBaseTestCase
 
 
 class LearningAreaSignalTests(ResourceBaseTestCase):
-
     LIST_KEY = "resources:learning_areas"
 
     def setUp(self):
@@ -54,7 +53,6 @@ class LearningAreaSignalTests(ResourceBaseTestCase):
 
 
 class GradeSignalTests(ResourceBaseTestCase):
-
     LIST_KEY = "resources:grades"
 
     def setUp(self):
@@ -76,6 +74,7 @@ class GradeSignalTests(ResourceBaseTestCase):
         cache.set(self.LIST_KEY, ["stale"], 60)
         # Remove the resource that protects this grade first
         from resources.models import ResourceItem
+
         ResourceItem.objects.filter(grade=g).delete()
         g.delete()
         self.assertIsNone(cache.get(self.LIST_KEY))
@@ -89,7 +88,6 @@ class GradeSignalTests(ResourceBaseTestCase):
 
 
 class EducationLevelSignalTests(ResourceBaseTestCase):
-
     LIST_KEY = "resources:education_levels"
 
     def setUp(self):

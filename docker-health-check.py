@@ -3,6 +3,7 @@
 Docker health check script using Python
 No external dependencies needed - uses only stdlib
 """
+
 import json
 import sys
 import time
@@ -18,6 +19,7 @@ TIMEOUT = 30
 def log(message):
     """Print log message with timestamp"""
     from datetime import datetime
+
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     print(f"[{timestamp}] {message}", flush=True)
 
@@ -28,15 +30,15 @@ def check_health():
         log(f"Checking health endpoint: {HEALTH_ENDPOINT} (timeout: {TIMEOUT}s)")
 
         req = Request(HEALTH_ENDPOINT)
-        req.add_header('User-Agent', 'Docker-Health-Check/1.0')
+        req.add_header("User-Agent", "Docker-Health-Check/1.0")
 
         with urlopen(req, timeout=TIMEOUT) as response:
             if response.status == 200:
-                data = json.loads(response.read().decode('utf-8'))
+                data = json.loads(response.read().decode("utf-8"))
 
                 log(f"Response received: {json.dumps(data, indent=2)}")
 
-                if data.get('ready') is True:
+                if data.get("ready") is True:
                     log("✓ Health check PASSED - service is ready")
                     return True
                 else:

@@ -12,6 +12,7 @@ Covers:
   - Search functionality
   - List filter functionality
 """
+
 from django.contrib.admin.sites import AdminSite
 from django.urls import reverse
 
@@ -22,18 +23,21 @@ from accounts.tests.base import AccountsBaseTestcase
 
 # ── Admin registration ────────────────────────────────────────────────────────
 
-class CustomUserAdminRegistrationTests(AccountsBaseTestcase):
 
+class CustomUserAdminRegistrationTests(AccountsBaseTestcase):
     def test_custom_user_is_registered_with_admin_site(self):
         from django.contrib import admin as django_admin
+
         self.assertIn(CustomUser, django_admin.site._registry)
 
     def test_registered_admin_class_is_custom_user_admin(self):
         from django.contrib import admin as django_admin
+
         self.assertIsInstance(django_admin.site._registry[CustomUser], CustomUserAdmin)
 
 
 # ── ModelAdmin configuration ──────────────────────────────────────────────────
+
 
 class CustomUserAdminConfigTests(AccountsBaseTestcase):
     """
@@ -191,6 +195,7 @@ class CustomUserAdminConfigTests(AccountsBaseTestcase):
 
 # ── HTTP / integration tests ──────────────────────────────────────────────────
 
+
 class CustomUserAdminChangelistTests(AccountsBaseTestcase):
     """
     Admin views require a logged-in superuser.
@@ -230,7 +235,9 @@ class CustomUserAdminChangelistTests(AccountsBaseTestcase):
         self.assertNotContains(response, self.vendor.email)
 
     def test_changelist_filter_by_role_vendor(self):
-        response = self.client.get(self.changelist_url, {"role": CustomUser.Role.VENDOR})
+        response = self.client.get(
+            self.changelist_url, {"role": CustomUser.Role.VENDOR}
+        )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.vendor.email)
         self.assertNotContains(response, self.user.email)
@@ -258,10 +265,11 @@ class CustomUserAdminChangelistTests(AccountsBaseTestcase):
 
 
 class CustomUserAdminChangeFormTests(AccountsBaseTestcase):
-
     def setUp(self):
         self.login_as_admin()
-        self.change_url = reverse("admin:accounts_customuser_change", args=[self.user.pk])
+        self.change_url = reverse(
+            "admin:accounts_customuser_change", args=[self.user.pk]
+        )
 
     def test_change_form_returns_200(self):
         response = self.client.get(self.change_url)
@@ -295,28 +303,33 @@ class CustomUserAdminChangeFormTests(AccountsBaseTestcase):
 
         # Build a minimal valid payload from the form's initial data
         form = response.context["adminform"].form
-        data = {k: (v if not hasattr(v, "pk") else v.pk)
-                for k, v in form.initial.items() if v is not None}
+        data = {
+            k: (v if not hasattr(v, "pk") else v.pk)
+            for k, v in form.initial.items()
+            if v is not None
+        }
 
-        data.update({
-            "email": self.user.email,
-            "first_name": "AdminEdited",
-            "last_name": self.user.last_name or "",
-            "username": self.user.username,
-            "role": self.user.role,
-            "is_active": True,
-            "is_staff": False,
-            "is_superuser": False,
-            "is_vendor": False,
-            "must_change_password": False,
-            "disable_email_notification": False,
-            "date_joined_0": self.user.date_joined.strftime("%Y-%m-%d"),
-            "date_joined_1": self.user.date_joined.strftime("%H:%M:%S"),
-            # ManyToMany — send empty
-            "groups": [],
-            "user_permissions": [],
-            "favorites": [],
-        })
+        data.update(
+            {
+                "email": self.user.email,
+                "first_name": "AdminEdited",
+                "last_name": self.user.last_name or "",
+                "username": self.user.username,
+                "role": self.user.role,
+                "is_active": True,
+                "is_staff": False,
+                "is_superuser": False,
+                "is_vendor": False,
+                "must_change_password": False,
+                "disable_email_notification": False,
+                "date_joined_0": self.user.date_joined.strftime("%Y-%m-%d"),
+                "date_joined_1": self.user.date_joined.strftime("%H:%M:%S"),
+                # ManyToMany — send empty
+                "groups": [],
+                "user_permissions": [],
+                "favorites": [],
+            }
+        )
 
         response = self.client.post(self.change_url, data=data)
         # Successful post redirects back to changelist
@@ -326,7 +339,6 @@ class CustomUserAdminChangeFormTests(AccountsBaseTestcase):
 
 
 class CustomUserAdminAddFormTests(AccountsBaseTestcase):
-
     def setUp(self):
         self.login_as_admin()
         self.add_url = reverse("admin:accounts_customuser_add")
@@ -359,7 +371,9 @@ class CustomUserAdminAddFormTests(AccountsBaseTestcase):
         response = self.client.post(self.add_url, data=data)
         # Django admin redirects to the change page of the new object on success
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(CustomUser.objects.filter(email="adminadd@example.com").exists())
+        self.assertTrue(
+            CustomUser.objects.filter(email="adminadd@example.com").exists()
+        )
 
     def test_valid_post_auto_generates_username(self):
         data = {
@@ -383,7 +397,9 @@ class CustomUserAdminAddFormTests(AccountsBaseTestcase):
         }
         response = self.client.post(self.add_url, data=data)
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(CustomUser.objects.filter(email="mismatch@example.com").exists())
+        self.assertFalse(
+            CustomUser.objects.filter(email="mismatch@example.com").exists()
+        )
 
     def test_duplicate_email_re_renders_form(self):
         data = {

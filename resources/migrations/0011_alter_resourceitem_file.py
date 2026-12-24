@@ -6,15 +6,17 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('resources', '0010_alter_resourceitem_file'),
+        ("resources", "0010_alter_resourceitem_file"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='resourceitem',
-            name='file',
-            field=models.FileField(max_length=300, storage=resources.models.ResourcesPublicFilesStorageCallable(), upload_to=resources.utils.file_upload_path),
+            model_name="resourceitem",
+            name="file",
+            field=models.FileField(
+                max_length=300,
+                upload_to=resources.utils.file_upload_path,
+            ),
         ),
     ]

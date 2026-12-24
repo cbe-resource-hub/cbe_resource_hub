@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('website', '0002_alter_contactmessage_phone'),
+        ("website", "0002_alter_contactmessage_phone"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='contactmessage',
-            name='email',
+            model_name="contactmessage",
+            name="email",
             field=models.EmailField(blank=True, max_length=254, null=True),
         ),
     ]

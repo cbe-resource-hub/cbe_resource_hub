@@ -35,7 +35,6 @@ from website.tests.base import WebsiteBaseTestCase
 
 
 class StaticViewSitemapTests(WebsiteBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -65,7 +64,6 @@ class StaticViewSitemapTests(WebsiteBaseTestCase):
 
 
 class PageSitemapTests(WebsiteBaseTestCase):
-
     def setUp(self):
         cache.clear()
         self.published_page = Page.objects.create(
@@ -96,11 +94,12 @@ class PageSitemapTests(WebsiteBaseTestCase):
 
     def test_lastmod_returns_updated_at(self):
         sitemap = PageSitemap()
-        self.assertEqual(sitemap.lastmod(self.published_page), self.published_page.updated_at)
+        self.assertEqual(
+            sitemap.lastmod(self.published_page), self.published_page.updated_at
+        )
 
 
 class ResourceSitemapTests(WebsiteBaseTestCase):
-
     def test_items_contains_resource(self):
         sitemap = ResourceSitemap()
         items = list(sitemap.items())
@@ -120,7 +119,6 @@ class ResourceSitemapTests(WebsiteBaseTestCase):
 
 
 class ResourceTypeSitemapTests(WebsiteBaseTestCase):
-
     def test_items_returns_list(self):
         sitemap = ResourceTypeSitemap()
         items = sitemap.items()
@@ -137,7 +135,6 @@ class ResourceTypeSitemapTests(WebsiteBaseTestCase):
 
 
 class GradeSitemapTests(WebsiteBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -160,7 +157,6 @@ class GradeSitemapTests(WebsiteBaseTestCase):
 
 
 class LearningAreaSitemapTests(WebsiteBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -179,7 +175,6 @@ class LearningAreaSitemapTests(WebsiteBaseTestCase):
 
 
 class AcademicSessionSitemapTests(WebsiteBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -198,7 +193,6 @@ class AcademicSessionSitemapTests(WebsiteBaseTestCase):
 
 
 class EducationLevelSitemapTests(WebsiteBaseTestCase):
-
     def setUp(self):
         cache.clear()
 
@@ -221,7 +215,6 @@ class EducationLevelSitemapTests(WebsiteBaseTestCase):
 
 
 class PartnerSitemapTests(WebsiteBaseTestCase):
-
     def test_items_contains_partner(self):
         sitemap = PartnerSitemap()
         items = list(sitemap.items())
@@ -235,7 +228,6 @@ class PartnerSitemapTests(WebsiteBaseTestCase):
 
 
 class SitemapsRegistryTests(TestCase):
-
     def test_registry_has_static(self):
         self.assertIn("static", sitemaps)
 
@@ -265,8 +257,8 @@ class SitemapsRegistryTests(TestCase):
 
     def test_all_values_are_sitemap_classes(self):
         from django.contrib.sitemaps import Sitemap
+
         for key, cls in sitemaps.items():
             self.assertTrue(
-                issubclass(cls, Sitemap),
-                f"sitemaps['{key}'] is not a Sitemap subclass"
+                issubclass(cls, Sitemap), f"sitemaps['{key}'] is not a Sitemap subclass"
             )

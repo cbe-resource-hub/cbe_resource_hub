@@ -36,3 +36,11 @@ static/
 *.pyc
 __pycache__/
 
+.ruff_cache/
+.codex/
+.agents/
+.idea/
+.aws/
+
+diff.txt
+

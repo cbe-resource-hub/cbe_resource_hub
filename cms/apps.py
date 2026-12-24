@@ -7,4 +7,5 @@ class CmsConfig(AppConfig):
 
     def ready(self):
         from cms.signals import register_signals  # noqa: PLC0415
+
         register_signals()

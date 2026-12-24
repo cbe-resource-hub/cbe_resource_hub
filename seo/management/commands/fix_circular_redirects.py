@@ -7,23 +7,23 @@ from seo.models import SlugRedirect
 
 
 class Command(BaseCommand):
-    help = 'Find and fix circular redirects in the system'
+    help = "Find and fix circular redirects in the system"
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--dry-run',
-            action='store_true',
-            help='Show what would be fixed without actually fixing',
+            "--dry-run",
+            action="store_true",
+            help="Show what would be fixed without actually fixing",
         )
         parser.add_argument(
-            '--clear-cache',
-            action='store_true',
-            help='Clear all redirect caches after fixing',
+            "--clear-cache",
+            action="store_true",
+            help="Clear all redirect caches after fixing",
         )
 
     def handle(self, *args, **options):
-        dry_run = options['dry_run']
-        clear_cache = options['clear_cache']
+        dry_run = options["dry_run"]
+        clear_cache = options["clear_cache"]
 
         self.stdout.write(self.style.WARNING("\nScanning for circular redirects...\n"))
 
@@ -36,8 +36,7 @@ class Command(BaseCommand):
         for r1 in all_redirects:
             # Find if there's a reverse redirect
             r2 = SlugRedirect.objects.filter(
-                old_slug=r1.new_slug,
-                new_slug=r1.old_slug
+                old_slug=r1.new_slug, new_slug=r1.old_slug
             ).first()
 
             if r2:
@@ -46,25 +45,19 @@ class Command(BaseCommand):
                 if pair not in circular_pairs:
                     circular_pairs.append(pair)
 
-                    self.stdout.write(
-                        self.style.ERROR(
-                            f"\n✗ Circular redirect found:"
-                        )
-                    )
+                    self.stdout.write(self.style.ERROR(f"\n✗ Circular redirect found:"))
                     self.stdout.write(f"  ID {r1.id}: {r1.old_slug} → {r1.new_slug}")
                     self.stdout.write(f"  ID {r2.id}: {r2.old_slug} → {r2.new_slug}")
 
                     if not dry_run:
                         # Delete both redirects
-                        cache.delete(f'slug_redirect_{r1.old_slug}')
-                        cache.delete(f'slug_redirect_{r2.old_slug}')
+                        cache.delete(f"slug_redirect_{r1.old_slug}")
+                        cache.delete(f"slug_redirect_{r2.old_slug}")
                         r1.delete()
                         r2.delete()
                         fixed_count += 2
                         self.stdout.write(
-                            self.style.SUCCESS(
-                                f"  ✓ Deleted both redirects"
-                            )
+                            self.style.SUCCESS(f"  ✓ Deleted both redirects")
                         )
 
         # Check for redirect chains (A → B → C)
@@ -78,18 +71,16 @@ class Command(BaseCommand):
             ).first()
 
             if next_redirect:
+                self.stdout.write(self.style.WARNING(f"\n⚠ Redirect chain found:"))
                 self.stdout.write(
-                    self.style.WARNING(
-                        f"\n⚠ Redirect chain found:"
-                    )
+                    f"  {redirect.old_slug} → {redirect.new_slug} → {next_redirect.new_slug}"
                 )
-                self.stdout.write(f"  {redirect.old_slug} → {redirect.new_slug} → {next_redirect.new_slug}")
 
                 if not dry_run:
                     # Update redirect to point to final destination
                     redirect.new_slug = next_redirect.new_slug
                     redirect.save()
-                    cache.delete(f'slug_redirect_{redirect.old_slug}')
+                    cache.delete(f"slug_redirect_{redirect.old_slug}")
                     chain_count += 1
                     self.stdout.write(
                         self.style.SUCCESS(
@@ -100,23 +91,15 @@ class Command(BaseCommand):
         # Summary
         self.stdout.write(f"\n{'=' * 60}")
         if dry_run:
-            self.stdout.write(
-                self.style.WARNING(
-                    f"\nDRY RUN - No changes made"
-                )
-            )
+            self.stdout.write(self.style.WARNING(f"\nDRY RUN - No changes made"))
             self.stdout.write(f"Would delete {fixed_count} circular redirects")
             self.stdout.write(f"Would fix {chain_count} redirect chains")
         else:
             self.stdout.write(
-                self.style.SUCCESS(
-                    f"\nFixed {fixed_count} circular redirects"
-                )
+                self.style.SUCCESS(f"\nFixed {fixed_count} circular redirects")
             )
             self.stdout.write(
-                self.style.SUCCESS(
-                    f"Fixed {chain_count} redirect chains"
-                )
+                self.style.SUCCESS(f"Fixed {chain_count} redirect chains")
             )
 
         # Clear all redirect caches if requested
@@ -129,16 +112,15 @@ class Command(BaseCommand):
                 all_slugs.add(r.old_slug)
                 all_slugs.add(r.new_slug)
 
-            cache_keys = [f'slug_redirect_{slug}' for slug in all_slugs]
+            cache_keys = [f"slug_redirect_{slug}" for slug in all_slugs]
             cache.delete_many(cache_keys)
 
             self.stdout.write(
-                self.style.SUCCESS(
-                    f"✓ Cleared {len(cache_keys)} redirect cache keys"
-                )
+                self.style.SUCCESS(f"✓ Cleared {len(cache_keys)} redirect cache keys")
             )
 
         self.stdout.write(f"{'=' * 60}\n")
+
 
 # Usage:
 # python manage.py fix_circular_redirects --dry-run

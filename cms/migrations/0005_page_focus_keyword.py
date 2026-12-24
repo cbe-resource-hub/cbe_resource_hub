@@ -4,15 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('cms', '0004_alter_sitesetting_key_alter_sitesetting_value'),
+        ("cms", "0004_alter_sitesetting_key_alter_sitesetting_value"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='page',
-            name='focus_keyword',
-            field=models.CharField(blank=True, default='', help_text='Enter the main keyword this page should rank for.', max_length=60),
+            model_name="page",
+            name="focus_keyword",
+            field=models.CharField(
+                blank=True,
+                default="",
+                help_text="Enter the main keyword this page should rank for.",
+                max_length=60,
+            ),
         ),
     ]

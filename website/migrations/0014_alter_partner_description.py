@@ -5,15 +5,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('website', '0013_faq_testimonial_alter_customimage_file_and_more'),
+        ("website", "0013_faq_testimonial_alter_customimage_file_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='partner',
-            name='description',
+            model_name="partner",
+            name="description",
             field=core.fields.SafeHTMLField(blank=True, null=True),
         ),
     ]

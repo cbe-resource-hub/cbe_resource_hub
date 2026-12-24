@@ -14,7 +14,6 @@ from cms.utils import slug_to_title, unique_slug_generator
 
 
 class SlugToTitleTests(TestCase):
-
     def test_hyphens_replaced_with_spaces(self):
         self.assertEqual(slug_to_title("hello-world"), "Hello World")
 
@@ -43,7 +42,6 @@ class SlugToTitleTests(TestCase):
 
 
 class UniqueSlugGeneratorTests(TestCase):
-
     def setUp(self):
         # We create pages directly so we can control slug collisions.
         self.page1 = Page.objects.create(title="Existing Page", slug="existing-page")

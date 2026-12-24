@@ -17,11 +17,12 @@ from resources.models import EducationLevel, Grade, LearningArea, ResourceItem
 
 def make_pdf(name="test.pdf"):
     """Return a minimal fake PDF file for uploads."""
-    return SimpleUploadedFile(name, b"%PDF-1.4 fake pdf content", content_type="application/pdf")
+    return SimpleUploadedFile(
+        name, b"%PDF-1.4 fake pdf content", content_type="application/pdf"
+    )
 
 
 class ResourceBaseTestCase(TestCase):
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

@@ -1,5 +1,4 @@
 from seo.tests.test_models import (
-    PublicFilesStorageCallableTests,
     SEOModelFieldTests,
     SEOModelMethodTests,
     SlugRedirectCreationTests,
@@ -23,7 +22,6 @@ from seo.tests.test_admin_views import (
 
 __all__ = [
     # Models
-    "PublicFilesStorageCallableTests",
     "SEOModelFieldTests",
     "SEOModelMethodTests",
     "SlugRedirectCreationTests",

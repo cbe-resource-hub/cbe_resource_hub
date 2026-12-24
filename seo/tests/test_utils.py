@@ -13,7 +13,6 @@ from seo.utils import generate_meta_description, generate_keywords
 
 
 class GenerateMetaDescriptionTests(TestCase):
-
     def test_empty_string_returns_empty(self):
         self.assertEqual(generate_meta_description(""), "")
 
@@ -74,7 +73,6 @@ class GenerateMetaDescriptionTests(TestCase):
 
 
 class GenerateKeywordsTests(TestCase):
-
     def test_single_name_returns_lowercase(self):
         result = generate_keywords("Mathematics")
         self.assertIn("mathematics", result)

@@ -2,6 +2,7 @@
 Performance tests for file operations.
 Tests query optimization, bulk operations, and scalability.
 """
+
 import time
 
 from django.test import TestCase, TransactionTestCase
@@ -18,13 +19,13 @@ class TestQueryPerformance(TestCase):
         """Create test data once for all tests."""
         # Create 50 test files
         for i in range(50):
-            file_type = 'png' if i % 2 == 0 else 'jpg'
-            if file_type == 'png':
+            file_type = "png" if i % 2 == 0 else "jpg"
+            if file_type == "png":
                 buffer = FileFixtures.create_valid_png()
             else:
                 buffer = FileFixtures.create_valid_jpeg()
 
-            uploaded_file = create_uploaded_file(buffer, f'image/{file_type}')
+            uploaded_file = create_uploaded_file(buffer, f"image/{file_type}")
             File.objects.create(title=f"Test {i}", file=uploaded_file)
 
     def test_list_all_files_queries(self):
@@ -35,20 +36,17 @@ class TestQueryPerformance(TestCase):
     def test_filter_by_category_queries(self):
         """Filtering by category should use single query."""
         with self.assertNumQueries(1):
-            list(File.objects.filter(file_category='image'))
+            list(File.objects.filter(file_category="image"))
 
     def test_filter_by_multiple_fields_queries(self):
         """Complex filters should still use single query."""
         with self.assertNumQueries(1):
-            list(File.objects.filter(
-                file_category='image',
-                mime_type='image/png'
-            ))
+            list(File.objects.filter(file_category="image", mime_type="image/png"))
 
     def test_order_by_created_queries(self):
         """Ordering should not add extra queries."""
         with self.assertNumQueries(1):
-            list(File.objects.order_by('-created'))
+            list(File.objects.order_by("-created"))
 
     def test_pagination_queries(self):
         """Pagination should use minimal queries."""
@@ -70,7 +68,7 @@ class TestQueryPerformance(TestCase):
         # This test verifies indexes are working
         start_time = time.time()
 
-        list(File.objects.filter(file_category='image'))
+        list(File.objects.filter(file_category="image"))
 
         end_time = time.time()
         duration = end_time - start_time
@@ -82,7 +80,7 @@ class TestQueryPerformance(TestCase):
         """Ordering by created should use index."""
         start_time = time.time()
 
-        list(File.objects.order_by('-created')[:10])
+        list(File.objects.order_by("-created")[:10])
 
         end_time = time.time()
         duration = end_time - start_time
@@ -97,8 +95,7 @@ class TestMetadataExtractionPerformance(TestCase):
     def test_image_metadata_extraction_time(self):
         """Image metadata extraction should be fast."""
         png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(width=500, height=500),
-            'image/png'
+            FileFixtures.create_valid_png(width=500, height=500), "image/png"
         )
 
         start_time = time.time()
@@ -116,8 +113,7 @@ class TestMetadataExtractionPerformance(TestCase):
         """Large images should still process reasonably fast."""
         # Create larger image (but still undersize limit)
         large_png = create_uploaded_file(
-            FileFixtures.create_valid_png(width=1000, height=1000),
-            'image/png'
+            FileFixtures.create_valid_png(width=1000, height=1000), "image/png"
         )
 
         start_time = time.time()
@@ -134,8 +130,7 @@ class TestMetadataExtractionPerformance(TestCase):
     def test_hash_calculation_time(self):
         """Hash calculation should complete in reasonable time."""
         png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(width=500, height=500),
-            'image/png'
+            FileFixtures.create_valid_png(width=500, height=500), "image/png"
         )
 
         file_obj = File(title="Hash Test", file=png_file)
@@ -158,9 +153,13 @@ class TestScalability(TestCase):
         """System should handle 100 files efficiently."""
         # Create 100 files
         for i in range(100):
-            file_type = ['png', 'jpg'][i % 2]
-            buffer = FileFixtures.create_valid_png() if file_type == 'png' else FileFixtures.create_valid_jpeg()
-            uploaded_file = create_uploaded_file(buffer, f'image/{file_type}')
+            file_type = ["png", "jpg"][i % 2]
+            buffer = (
+                FileFixtures.create_valid_png()
+                if file_type == "png"
+                else FileFixtures.create_valid_jpeg()
+            )
+            uploaded_file = create_uploaded_file(buffer, f"image/{file_type}")
             File.objects.create(title=f"Scale Test {i}", file=uploaded_file)
 
         # Query performance should still be good
@@ -169,7 +168,7 @@ class TestScalability(TestCase):
 
         # Filtering should still be fast
         start_time = time.time()
-        list(File.objects.filter(file_category='image'))
+        list(File.objects.filter(file_category="image"))
         duration = time.time() - start_time
 
         self.assertLess(duration, 0.2)
@@ -180,8 +179,7 @@ class TestScalability(TestCase):
         files = []
         for i in range(10):
             png_file = create_uploaded_file(
-                FileFixtures.create_valid_png(),
-                'image/png'
+                FileFixtures.create_valid_png(), "image/png"
             )
             files.append(File.objects.create(title=f"Memory {i}", file=png_file))
 
@@ -202,8 +200,7 @@ class TestDatabaseIndexEfficiency(TestCase):
         """Create test data."""
         for i in range(30):
             png_file = create_uploaded_file(
-                FileFixtures.create_valid_png(),
-                'image/png'
+                FileFixtures.create_valid_png(), "image/png"
             )
             File.objects.create(title=f"Index Test {i}", file=png_file)
 
@@ -212,22 +209,20 @@ class TestDatabaseIndexEfficiency(TestCase):
         # This test is database-specific
         # For PostgreSQL, you could use EXPLAIN to verify index usage
 
-        files = list(File.objects.filter(file_category='image'))
+        files = list(File.objects.filter(file_category="image"))
 
         # Should return results efficiently
         self.assertGreater(len(files), 0)
 
     def test_mime_type_index_used(self):
         """MIME type index should be used."""
-        files = list(File.objects.filter(mime_type='image/png'))
+        files = list(File.objects.filter(mime_type="image/png"))
 
         self.assertGreater(len(files), 0)
 
     def test_composite_index_used(self):
         """Composite index on category + created should be used."""
-        files = list(File.objects.filter(
-            file_category='image'
-        ).order_by('-created'))
+        files = list(File.objects.filter(file_category="image").order_by("-created"))
 
         self.assertGreater(len(files), 0)
 
@@ -253,10 +248,7 @@ class TestConcurrentAccessPerformance(TransactionTestCase):
     def test_concurrent_reads(self):
         """Multiple concurrent reads should not block each other."""
         # Create test file
-        png_file = create_uploaded_file(
-            FileFixtures.create_valid_png(),
-            'image/png'
-        )
+        png_file = create_uploaded_file(FileFixtures.create_valid_png(), "image/png")
         File.objects.create(title="Concurrent Test", file=png_file)
 
         # Simulate concurrent reads

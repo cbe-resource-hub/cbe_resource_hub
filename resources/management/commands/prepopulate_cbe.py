@@ -9,7 +9,11 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **kwargs):
-        self.stdout.write(self.style.MIGRATE_HEADING("📚 Populating CBE Curriculum (Kenya as at 2026)..."))
+        self.stdout.write(
+            self.style.MIGRATE_HEADING(
+                "📚 Populating CBE Curriculum (Kenya as at 2026)..."
+            )
+        )
 
         # --------------------------------------------------
         # 1. EDUCATION LEVELS + GRADES (CBC STRUCTURE)
@@ -57,7 +61,6 @@ class Command(BaseCommand):
                 "Psychomotor and Creative Activities",
                 "Religious Education Activities",
             ],
-
             # LOWER PRIMARY (GRADE 1–3)
             "Lower Primary": [
                 "English",
@@ -68,7 +71,6 @@ class Command(BaseCommand):
                 "Religious Education",
                 "Movement and Creative Activities",
             ],
-
             # UPPER PRIMARY (GRADE 4–6)
             "Upper Primary": [
                 "English",
@@ -81,7 +83,6 @@ class Command(BaseCommand):
                 "Creative Arts",
                 "Physical and Health Education",
             ],
-
             # JUNIOR SCHOOL (GRADE 7–9)
             "Junior School": [
                 "English",
@@ -100,7 +101,6 @@ class Command(BaseCommand):
                 "Performing Arts",
                 "Computer Science",
             ],
-
             # SENIOR SCHOOL (PATHWAY-BASED PREP)
             "Senior School": [
                 # STEM pathway
@@ -110,13 +110,11 @@ class Command(BaseCommand):
                 "Chemistry",
                 "Biology",
                 "Computer Science",
-
                 # Arts & Sports
                 "Fine Arts",
                 "Music and Dance",
                 "Theatre and Film",
                 "Sports Science",
-
                 # Social Sciences
                 "History and Citizenship",
                 "Geography",
@@ -128,11 +126,9 @@ class Command(BaseCommand):
         }
 
         # Flatten + deduplicate
-        all_learning_areas = sorted({
-            la.strip()
-            for areas in learning_areas_by_stage.values()
-            for la in areas
-        })
+        all_learning_areas = sorted(
+            {la.strip() for areas in learning_areas_by_stage.values() for la in areas}
+        )
 
         la_created = 0
         for name in all_learning_areas:
@@ -159,4 +155,6 @@ class Command(BaseCommand):
             )
         )
 
-        self.stdout.write(self.style.SUCCESS("🎉 CBC Curriculum prepopulation complete!"))
+        self.stdout.write(
+            self.style.SUCCESS("🎉 CBC Curriculum prepopulation complete!")
+        )

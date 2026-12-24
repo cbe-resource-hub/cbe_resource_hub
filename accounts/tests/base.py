@@ -4,7 +4,6 @@ from accounts.models import CustomUser
 
 
 class AccountsBaseTestcase(TestCase):
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -20,7 +19,7 @@ class AccountsBaseTestcase(TestCase):
             email="vendor@example.com",
             password="password123",
             role=CustomUser.Role.VENDOR,
-            is_vendor=True
+            is_vendor=True,
         )
 
     def login_as_admin(self):

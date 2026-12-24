@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0004_academicsession_slug'),
+        ("core", "0004_academicsession_slug"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='academicsession',
-            name='slug',
-            field=models.SlugField(blank=True, default='', max_length=255, unique=True),
+            model_name="academicsession",
+            name="slug",
+            field=models.SlugField(blank=True, default="", max_length=255, unique=True),
         ),
     ]

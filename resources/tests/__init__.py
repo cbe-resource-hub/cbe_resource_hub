@@ -21,7 +21,6 @@ from resources.tests.test_signals import (
 from resources.tests.test_utils import (
     GetYearAndMonthTests,
     FileUploadPathTests,
-    PublicFilesStorageCallableTests,
 )
 from resources.tests.test_views import (
     ResourceListViewTests,
@@ -77,7 +76,6 @@ __all__ = [
     # Utils
     "GetYearAndMonthTests",
     "FileUploadPathTests",
-    "PublicFilesStorageCallableTests",
     # Public Views
     "ResourceListViewTests",
     "ResourceDetailViewTests",

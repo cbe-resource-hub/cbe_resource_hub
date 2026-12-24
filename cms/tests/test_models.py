@@ -7,12 +7,11 @@ from cms.tests.base import CMSBaseTestCase
 
 
 class TestCMSPageCreation(CMSBaseTestCase):
-
     def test_page_creation(self):
         self.assertIsNotNone(self.page)
-        self.assertEqual(self.page.slug, 'page-title')
-        self.assertEqual(self.page.title, 'Page title')
-        self.assertEqual(self.page.content, '<h2>Page content</h2>')
+        self.assertEqual(self.page.slug, "page-title")
+        self.assertEqual(self.page.title, "Page title")
+        self.assertEqual(self.page.content, "<h2>Page content</h2>")
         self.assertEqual(self.page.is_published, True)
 
     def test_page_creation_with_meta_title(self):
@@ -26,19 +25,19 @@ class TestCMSPageCreation(CMSBaseTestCase):
             title="Page title2",
             slug="",
         )
-        self.assertEqual(self.page2.slug, 'page-title2')
+        self.assertEqual(self.page2.slug, "page-title2")
 
     def test_page_creation_with_non_unique_slug(self):
         self.page3 = Page.objects.create(
             title="Page title",
             slug="",
         )
-        self.assertEqual(self.page3.slug, 'page-title-1')
+        self.assertEqual(self.page3.slug, "page-title-1")
         self.page4 = Page.objects.create(
             title="Page title",
             slug="",
         )
-        self.assertEqual(self.page4.slug, 'page-title-2')
+        self.assertEqual(self.page4.slug, "page-title-2")
 
     def test_page_is_saved_with_is_published_as_false_by_default(self):
         self.page4 = Page.objects.create(
@@ -92,22 +91,22 @@ class TestCMSPageCreation(CMSBaseTestCase):
                 is_published=None,
             )
 
-    def test_page_create_with_title_longer_than_field_input_size_raises_value_error_on_full_clean(self):
+    def test_page_create_with_title_longer_than_field_input_size_raises_value_error_on_full_clean(
+        self,
+    ):
         with self.assertRaises(ValidationError):
-            Page.objects.create(
-                title=self.long_title("t", 300)
-            ).full_clean()
+            Page.objects.create(title=self.long_title("t", 300)).full_clean()
 
-    def test_page_create_with_slug_longer_than_field_input_size_raises_value_error_on_full_clean(self):
+    def test_page_create_with_slug_longer_than_field_input_size_raises_value_error_on_full_clean(
+        self,
+    ):
         with self.assertRaises(ValidationError):
             Page.objects.create(
-                title=self.long_title("t", 100),
-                slug=self.long_title("t", 300)
+                title=self.long_title("t", 100), slug=self.long_title("t", 300)
             ).full_clean()
 
 
 class TestCMSSiteSettingsCreation(CMSBaseTestCase):
-
     def test_create_site_name_site_setting(self):
         self.assertIsNotNone(self.site_name_site_setting)
 
@@ -133,7 +132,9 @@ class TestCMSSiteSettingsCreation(CMSBaseTestCase):
                 value="Test Duplicate key",
             )
 
-    def test_create_site_setting_with_duplicate_key_but_different_casing_raises_integrity_error(self):
+    def test_create_site_setting_with_duplicate_key_but_different_casing_raises_integrity_error(
+        self,
+    ):
         with self.assertRaises(IntegrityError):
             SiteSetting.objects.create(
                 key="SITE_NAME",
@@ -155,10 +156,7 @@ class TestCMSSiteSettingsCreation(CMSBaseTestCase):
 
     def test_create_site_setting_with_no_key_raises_integrity_error(self):
         with self.assertRaises(IntegrityError):
-            SiteSetting.objects.create(
-                key=None,
-                value="no key"
-            )
+            SiteSetting.objects.create(key=None, value="no key")
 
     def test_update_site_setting_with_no_key_raises_integrity_error(self):
         with self.assertRaises(IntegrityError):
@@ -166,7 +164,9 @@ class TestCMSSiteSettingsCreation(CMSBaseTestCase):
                 key=None,
             )
 
-    def test_create_site_setting_with_key_longer_than_max_length_raises_validation_error_on_full_clean(self):
+    def test_create_site_setting_with_key_longer_than_max_length_raises_validation_error_on_full_clean(
+        self,
+    ):
         with self.assertRaises(ValidationError):
             SiteSetting.objects.create(
                 key=self.long_title("t", 60),
@@ -174,7 +174,6 @@ class TestCMSSiteSettingsCreation(CMSBaseTestCase):
 
 
 class TestCMSMenuCreation(CMSBaseTestCase):
-
     def test_create_primary_menu(self):
         self.assertIsNotNone(self.primary_menu)
 
@@ -183,35 +182,29 @@ class TestCMSMenuCreation(CMSBaseTestCase):
 
     def test_create_menu_with_duplicate_name_raises_integrity_error(self):
         with self.assertRaises(IntegrityError):
-            Menu.objects.create(
-                name="Primary Header"
-            )
+            Menu.objects.create(name="Primary Header")
 
-    def test_create_menu_with_duplicate_name_but_different_casing_raises_integrity_error(self):
+    def test_create_menu_with_duplicate_name_but_different_casing_raises_integrity_error(
+        self,
+    ):
         with self.assertRaises(IntegrityError):
-            Menu.objects.create(
-                name="footer"
-            )
+            Menu.objects.create(name="footer")
 
-    def test_update_menu_with_duplicate_name_but_different_casing_raises_integrity_error(self):
+    def test_update_menu_with_duplicate_name_but_different_casing_raises_integrity_error(
+        self,
+    ):
         with self.assertRaises(IntegrityError):
-            Menu.objects.create(
-                name="DUPLICATE"
-            )
-            Menu.objects.create(
-                name="duplicate1"
-            )
-            Menu.objects.filter(name="duplicate1").update(
-                name="DUPLICATE"
-            )
+            Menu.objects.create(name="DUPLICATE")
+            Menu.objects.create(name="duplicate1")
+            Menu.objects.filter(name="duplicate1").update(name="DUPLICATE")
 
     def test_create_menu_with_no_name_raises_integrity_error(self):
         with self.assertRaises(IntegrityError):
-            Menu.objects.create(
-                name=None
-            )
+            Menu.objects.create(name=None)
 
-    def test_create_menu_with_name_longer_than_max_length_raises_validation_error_on_full_clean(self):
+    def test_create_menu_with_name_longer_than_max_length_raises_validation_error_on_full_clean(
+        self,
+    ):
         with self.assertRaises(ValidationError):
             Menu.objects.create(
                 name=self.long_title("t", 60),
@@ -219,7 +212,6 @@ class TestCMSMenuCreation(CMSBaseTestCase):
 
 
 class TestCMSMenuItemsCreation(CMSBaseTestCase):
-
     def test_create_primary_menu_item(self):
         self.assertIsNotNone(self.home_primary_menu_item.pk)
 
@@ -283,7 +275,9 @@ class TestCMSMenuItemsCreation(CMSBaseTestCase):
                 order=None,
             )
 
-    def test_create_menu_item_with_title_longer_than_max_length_raises_validation_error_on_full_clean(self):
+    def test_create_menu_item_with_title_longer_than_max_length_raises_validation_error_on_full_clean(
+        self,
+    ):
         with self.assertRaises(ValidationError):
             MenuItem.objects.create(
                 menu=self.primary_menu,
@@ -291,10 +285,12 @@ class TestCMSMenuItemsCreation(CMSBaseTestCase):
                 url="https://example.com",
             ).full_clean()
 
-    def test_create_menu_item_with_url_longer_than_max_length_raises_validation_error_on_full_clean(self):
+    def test_create_menu_item_with_url_longer_than_max_length_raises_validation_error_on_full_clean(
+        self,
+    ):
         with self.assertRaises(ValidationError):
             MenuItem.objects.create(
                 menu=self.primary_menu,
                 title="Long URL",
-                url=f"https://{self.long_title("u", 500)}.com",
+                url=f"https://{self.long_title('u', 500)}.com",
             ).full_clean()

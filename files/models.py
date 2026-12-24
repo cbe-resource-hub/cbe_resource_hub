@@ -41,32 +41,6 @@ def file_upload_path(instance, filename):
     return f"files/{category}/{filename}"
 
 
-class PublicFilesStorageCallable:
-    """
-    Callable that returns the appropriate storage backend for files.
-    This is evaluated at runtime, not at class definition time.
-    """
-
-    def __call__(self):
-        from django.core.files.storage import FileSystemStorage
-
-        # In tests, always use FileSystemStorage
-        if "pytest" in sys.modules or "test" in sys.argv:
-            return FileSystemStorage()
-
-        try:
-            return storages["public_files"]
-        except (KeyError, AttributeError):
-            # Fallback to default storage
-            return storages["default"]
-
-    def deconstruct(self):
-        """
-        Allow Django to serialize this for migrations.
-        """
-        return ("files.models.PublicFilesStorageCallable", [], {})
-
-
 class File(models.Model):
     CATEGORY_CHOICES = (
         ("image", "Image"),
@@ -80,7 +54,6 @@ class File(models.Model):
     title = models.CharField(max_length=255)
     file = models.FileField(
         upload_to=file_upload_path,
-        storage=PublicFilesStorageCallable(),
         validators=[
             validate_document_file,
             validate_video_file,

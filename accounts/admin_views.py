@@ -7,7 +7,13 @@ from django.contrib.auth.mixins import UserPassesTestMixin
 from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView, TemplateView
+from django.views.generic import (
+    ListView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+    TemplateView,
+)
 
 from accounts.models import CustomUser
 from notifications.notifier import notify_generic_message
@@ -16,7 +22,9 @@ from notifications.notifier import notify_generic_message
 class IsAdminMixin(UserPassesTestMixin):
     def test_func(self):
         return self.request.user.is_authenticated and (
-                self.request.user.is_superuser or self.request.user.role == CustomUser.Role.ADMIN)
+            self.request.user.is_superuser
+            or self.request.user.role == CustomUser.Role.ADMIN
+        )
 
 
 # ── Users ────────────────────────────────────────────────────────────────────
@@ -116,9 +124,7 @@ class AdminUserDeleteView(IsAdminMixin, DeleteView):
 
 
 class AdminUserBulkToggleView(IsAdminMixin, TemplateView):
-    http_method_names = [
-        "post"
-    ]
+    http_method_names = ["post"]
 
     def post(self, request, *args, **kwargs):
         try:
@@ -130,17 +136,30 @@ class AdminUserBulkToggleView(IsAdminMixin, TemplateView):
                 return JsonResponse({"error": "Invalid request"}, status=400)
 
             # Guard against disabling self
-            if action == "disable" and str(request.user.id) in [str(u) for u in user_ids]:
-                return JsonResponse({"error": "You cannot disable your own account."}, status=403)
+            if action == "disable" and str(request.user.id) in [
+                str(u) for u in user_ids
+            ]:
+                return JsonResponse(
+                    {"error": "You cannot disable your own account."}, status=403
+                )
 
             # Guard against modifying superusers if request user is not a superuser
             if not request.user.is_superuser:
-                superuser_count = CustomUser.objects.filter(id__in=user_ids, is_superuser=True).count()
+                superuser_count = CustomUser.objects.filter(
+                    id__in=user_ids, is_superuser=True
+                ).count()
                 if superuser_count > 0:
-                    return JsonResponse({"error": "You do not have permission to modify superuser accounts."}, status=403)
+                    return JsonResponse(
+                        {
+                            "error": "You do not have permission to modify superuser accounts."
+                        },
+                        status=403,
+                    )
 
-            is_active_val = (action == "enable")
-            updated = CustomUser.objects.filter(id__in=user_ids).update(is_active=is_active_val)
+            is_active_val = action == "enable"
+            updated = CustomUser.objects.filter(id__in=user_ids).update(
+                is_active=is_active_val
+            )
             messages.success(request, f"Successfully {action}d {updated} users.")
             return JsonResponse({"success": True})
 

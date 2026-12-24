@@ -18,24 +18,19 @@ class CMSBaseTestCase(TestCase):
             value="Test Site Name",
         )
         cls.site_indexing_site_setting = SiteSetting.objects.create(
-            key="site_indexing",
-            value="true"
+            key="site_indexing", value="true"
         )
         cls.contact_phone_site_setting = SiteSetting.objects.create(
-            key="contact_phone",
-            value="+254712345678"
+            key="contact_phone", value="+254712345678"
         )
         cls.contact_email_site_setting = SiteSetting.objects.create(
-            key="contact_email",
-            value="contact@example.com"
+            key="contact_email", value="contact@example.com"
         )
         cls.meta_description_site_setting = SiteSetting.objects.create(
-            key="meta_description",
-            value="Test meta description"
+            key="meta_description", value="Test meta description"
         )
         cls.meta_keywords_site_setting = SiteSetting.objects.create(
-            key="meta_keywords",
-            value="keyword 1, keyword 2, keyword 3"
+            key="meta_keywords", value="keyword 1, keyword 2, keyword 3"
         )
         cls.primary_menu = Menu.objects.create(
             name="Primary Header",
@@ -54,8 +49,6 @@ class CMSBaseTestCase(TestCase):
             url="/partners/",
         )
 
-    def long_title(self, characters: str ,length: int) -> str:
+    def long_title(self, characters: str, length: int) -> str:
         long_title = characters * length
         return long_title
-
-

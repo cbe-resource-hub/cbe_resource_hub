@@ -17,7 +17,6 @@ from core.utils import clear_object_cache, current_year
 
 
 class CurrentYearTests(TestCase):
-
     def test_current_year_matches_calendar_year(self):
         self.assertEqual(current_year, datetime.now().year)
 
@@ -30,7 +29,6 @@ class CurrentYearTests(TestCase):
 
 
 class ClearObjectCacheTests(TestCase):
-
     def setUp(self):
         cache.clear()
 

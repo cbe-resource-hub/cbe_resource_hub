@@ -7,21 +7,20 @@ from accounts.models import CustomUser
 def client():
     return Client()
 
+
 @pytest.fixture
 def user(db):
     return CustomUser.objects.create_user(
-        email="test@example.com",
-        password="password123",
-        role=CustomUser.Role.USER
+        email="test@example.com", password="password123", role=CustomUser.Role.USER
     )
+
 
 @pytest.fixture
 def admin_user(db):
     return CustomUser.objects.create_superuser(
-        email="admin@example.com",
-        password="password123",
-        role=CustomUser.Role.ADMIN
+        email="admin@example.com", password="password123", role=CustomUser.Role.ADMIN
     )
+
 
 @pytest.fixture
 def staff_vendor(db):
@@ -29,5 +28,5 @@ def staff_vendor(db):
         email="staff@example.com",
         password="password123",
         role=CustomUser.Role.VENDOR,
-        is_staff=True
+        is_staff=True,
     )

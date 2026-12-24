@@ -6,4 +6,4 @@ class ResourcesConfig(AppConfig):
     name = "resources"
 
     def ready(self):
-        import resources.signals # noqa: F401
+        import resources.signals  # noqa: F401

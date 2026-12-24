@@ -44,7 +44,6 @@ def ensure_superuser_email_verified(sender, instance, created: bool, **kwargs) -
         return
 
     try:
-
         obj, created_record = EmailAddress.objects.get_or_create(
             user=instance,
             email__iexact=instance.email,

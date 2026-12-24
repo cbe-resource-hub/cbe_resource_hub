@@ -91,7 +91,6 @@
     <!-- Alpine.js Collapse plugin (required for x-collapse) - loaded before Alpine -->
     <script src="{% static 'js/alpine-collapse.min.js' %}" defer></script>
 
-
     <!-- Alpine.js - local asset, loaded with defer -->
     <script src="{% static 'js/alpine.min.js' %}" defer></script>
 
@@ -104,11 +103,58 @@
         });
     </script>
 
-    <!-- Simple-DataTables (Frontend Interaction) -->
-    <link href="{% static 'css/simple-datatables.min.css' %}" rel="stylesheet">
-
     <!-- custom styles -->
-    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
+    <style>
+        /* ── Alpine.js x-cloak hide ── */
+        [x-cloak] {
+            display: none !important;
+        }
+
+        /* scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+        }
+
+        /* Island shimmer border animation */
+        @keyframes island-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 2px 16px -4px rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+            }
+
+            50% {
+                box-shadow: 0 2px 20px -4px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(245, 158, 11, 0.12);
+            }
+        }
+
+        .nav-island {
+            animation: island-glow 4s ease-in-out infinite;
+        }
+
+        /* ── Dark theme for ALL native select elements ── */
+        select {
+            background-color: #0d1117 !important;
+            color: white !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        select option {
+            background-color: #0d1117 !important;
+            color: white !important;
+        }
+    
+    </style>
 
     {% block extra_head %}{% endblock %}
 </head>
@@ -138,21 +184,8 @@
 
 {% include 'partials/footer.html' %}
 
-<!-- Simple-DataTables script -->
-<script src="{% static 'js/simple-datatables.min.js' %}" defer></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        // Find elements wrapped in the Datatable pattern or with a specific ID.
-        // Easiest is to target `#dataTable` or `.datatable`
-        const table = document.querySelector("#dataTable");
-        if (table) {
-            new simpleDatatables.DataTable(table, {
-                searchable: true,
-                fixedHeight: false,
-                perPage: 15,
-                perPageSelect: [15, 30, 50, 100],
-            });
-        }
 
         (function () {
             const btn = document.getElementById('scrollTopBtn');

@@ -5,15 +5,20 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0003_alter_customuser_managers_alter_customuser_username'),
+        ("accounts", "0003_alter_customuser_managers_alter_customuser_username"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='customuser',
-            name='phone_number',
-            field=phonenumber_field.modelfields.PhoneNumberField(blank=True, help_text='Optional contact phone number.', max_length=128, null=True, region=None),
+            model_name="customuser",
+            name="phone_number",
+            field=phonenumber_field.modelfields.PhoneNumberField(
+                blank=True,
+                help_text="Optional contact phone number.",
+                max_length=128,
+                null=True,
+                region=None,
+            ),
         ),
     ]

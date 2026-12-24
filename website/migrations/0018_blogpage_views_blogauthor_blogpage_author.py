@@ -5,38 +5,60 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('website', '0017_alter_customimage_file_alter_customrendition_file'),
+        ("website", "0017_alter_customimage_file_alter_customrendition_file"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='blogpage',
-            name='views',
+            model_name="blogpage",
+            name="views",
             field=models.PositiveIntegerField(default=0, editable=False),
         ),
         migrations.CreateModel(
-            name='BlogAuthor',
+            name="BlogAuthor",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=255)),
-                ('role', models.CharField(blank=True, max_length=255)),
-                ('bio', models.TextField(blank=True)),
-                ('facebook', models.URLField(blank=True)),
-                ('twitter', models.URLField(blank=True)),
-                ('linkedin', models.URLField(blank=True)),
-                ('instagram', models.URLField(blank=True)),
-                ('image', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to='website.customimage')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=255)),
+                ("role", models.CharField(blank=True, max_length=255)),
+                ("bio", models.TextField(blank=True)),
+                ("facebook", models.URLField(blank=True)),
+                ("twitter", models.URLField(blank=True)),
+                ("linkedin", models.URLField(blank=True)),
+                ("instagram", models.URLField(blank=True)),
+                (
+                    "image",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="+",
+                        to="website.customimage",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Blog Author',
-                'verbose_name_plural': 'Blog Authors',
+                "verbose_name": "Blog Author",
+                "verbose_name_plural": "Blog Authors",
             },
         ),
         migrations.AddField(
-            model_name='blogpage',
-            name='author',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='blog_posts', to='website.blogauthor'),
+            model_name="blogpage",
+            name="author",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="blog_posts",
+                to="website.blogauthor",
+            ),
         ),
     ]

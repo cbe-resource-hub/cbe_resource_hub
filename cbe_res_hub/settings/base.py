@@ -5,25 +5,14 @@ base.py — shared settings loaded by every environment.
 import ast
 import os
 import ssl
-import sys
-from datetime import timedelta
 from pathlib import Path
 
+from django import VERSION as DJANGO_VERSION
 from dotenv import load_dotenv
 
+from .functions import require_env
+
 load_dotenv()
-
-
-# ── Helpers ───────────────────────────────────────────────────────────────────
-
-
-def require_env(name: str, default: str | None = None) -> str:
-    """Get an env var or raise RuntimeError if missing and no default given."""
-    value = os.getenv(name, default)
-    if value is None:
-        raise RuntimeError(f"Missing required environment variable: {name}")
-    return value
-
 
 # ── Resolve environment ────────────────────────────────────────────────────────
 environment: str = require_env("ENVIRONMENT")
@@ -31,7 +20,7 @@ _prod: bool = environment == "production"
 _testing: bool = environment == "testing"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 1. CORE / SECURITY
+# CORE & SECURITY SETTINGS
 # ──────────────────────────────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -53,7 +42,7 @@ CSRF_TRUSTED_ORIGINS: list[str] = (
 INTERNAL_IPS: list[str] = ["127.0.0.1"]
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 2. APPLICATION DEFINITION
+# APPLICATIONS
 # ──────────────────────────────────────────────────────────────────────────────
 DEFAULT_APPS: list[str] = [
     "django.contrib.admin",
@@ -64,6 +53,7 @@ DEFAULT_APPS: list[str] = [
     "django.contrib.staticfiles",
     "django.contrib.sites",
     "django.contrib.sitemaps",
+    "django.contrib.redirects",
     "django.contrib.postgres",
 ]
 
@@ -117,10 +107,13 @@ WAGTAIL_APPS: list[str] = [
 INSTALLED_APPS: list[str] = DEFAULT_APPS + THIRD_PARTY_APPS + WAGTAIL_APPS + MY_APPS
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 3. MIDDLEWARE
+# MIDDLEWARES
 # ──────────────────────────────────────────────────────────────────────────────
 MAIN_MIDDLEWARE: list[str] = [
     "django_smart_ratelimit.middleware.RateLimitMiddleware",
+    "utils.logging.SecurityLoggingMiddleware",
+    "utils.logging.PerformanceMiddleware",
+    "notifications.middleware.RequestMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -128,6 +121,7 @@ MAIN_MIDDLEWARE: list[str] = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django.contrib.redirects.middleware.RedirectFallbackMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "axes.middleware.AxesMiddleware",
     "cbe_res_hub.middleware.ForcePasswordChangeMiddleware",
@@ -143,7 +137,7 @@ ROOT_URLCONF = "cbe_res_hub.urls"
 WSGI_APPLICATION = "cbe_res_hub.wsgi.application"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 4. TEMPLATES
+# TEMPLATES
 # ──────────────────────────────────────────────────────────────────────────────
 TEMPLATES = [
     {
@@ -167,13 +161,14 @@ TEMPLATES = [
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 6. CACHE  (Redis)
+# CACHE  (Redis)
 # ──────────────────────────────────────────────────────────────────────────────
 _redis_url: str = require_env("REDIS_URL")
 _redis_password: str = os.getenv("REDIS_PASSWORD", "")
 _redis_port_raw = os.getenv("REDIS_PORT")
 _redis_port: int | None = int(_redis_port_raw) if _redis_port_raw else None
 _redis_host: str = require_env("REDIS_HOST")
+CACHE_VERSION = DJANGO_VERSION[0] * 10000 + DJANGO_VERSION[1] * 100 + DJANGO_VERSION[2]
 
 CACHES = {
     "default": {
@@ -191,6 +186,8 @@ CACHES = {
             },
         },
         "KEY_PREFIX": "cbe",
+        "KEY_FUNCTION": "core.cache.safe_cache_key",
+        "VERSION": CACHE_VERSION,
         "TIMEOUT": 60 * 60,  # 1 hour
     }
 }
@@ -198,19 +195,9 @@ CACHES = {
 SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 SESSION_CACHE_ALIAS = "default"
 
-# ──────────────────────────────────────────────────────────────────────────────
-# 7. STORAGE — resolved per environment; base leaves STORAGES unset so that
-#    each environment module sets the correct backend. The Cloudflare helper
-#    module is imported here so environment modules can reference it freely.
-# ──────────────────────────────────────────────────────────────────────────────
-from helpers.cloudflare import settings as _cf_settings  # noqa: E402
-
-_private_r2 = bool(_cf_settings.CLOUDFLARE_R2_CONFIG_OPTIONS)
-_public_r2 = bool(_cf_settings.CLOUDFLARE_R2_PUBLIC_CONFIG_OPTIONS)
-_backup_r2 = bool(_cf_settings.CLOUDFLARE_R2_BACKUP_CONFIG_OPTIONS)
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 8. STATIC & MEDIA
+# STATIC & MEDIA ASSETS CONFIGURATIONS
 # ──────────────────────────────────────────────────────────────────────────────
 STATIC_ROOT = BASE_DIR / "static"
 STATICFILES_DIRS = [
@@ -225,76 +212,11 @@ STATIC_URL = "static/"
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "/media/"
 
-# ──────────────────────────────────────────────────────────────────────────────
-# 9. AUTHENTICATION
-# ──────────────────────────────────────────────────────────────────────────────
-AUTH_USER_MODEL = "accounts.CustomUser"
-LOGIN_URL = "/accounts/login/"
-LOGIN_REDIRECT_URL = "accounts:dashboard"
-LOGOUT_REDIRECT_URL = "/"
-
-AUTH_PASSWORD_VALIDATORS = [
-    {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
-    },
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
-]
-
-AUTHENTICATION_BACKENDS = [
-    "axes.backends.AxesStandaloneBackend",
-    "django.contrib.auth.backends.ModelBackend",
-    "allauth.account.auth_backends.AuthenticationBackend",
-]
 
 SITE_ID: int = int(os.getenv("SITE_ID", "1"))
 
-ACCOUNT_LOGIN_METHODS = {"email"}
-ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
-ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_USER_MODEL_USERNAME_FIELD = "username"
-ACCOUNT_EMAIL_VERIFICATION = os.getenv("ACCOUNT_EMAIL_VERIFICATION", "optional")
-LOGIN_ON_EMAIL_CONFIRMATION = True
-LOGIN_ON_PASSWORD_RESET = True
-ACCOUNT_SESSION_REMEMBER = True
-LOGOUT_ON_GET = True
-
-ACCOUNT_RATE_LIMITS = {
-    "login_failed": "5/5m/ip",
-    "change_password": "3/m/user",
-    "reset_password": "3/m/ip",
-    "signup": "5/m/ip",
-    "confirm_email": "3/m/user",
-}
-
-ACCOUNT_ADAPTER = "accounts.adapters.AccountAdapter"
-SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
-ALLAUTH_UI_THEME = "dark"
-
-GOOGLE_OAUTH_CLIENT_ID = require_env("GOOGLE_OAUTH_CLIENT_ID")
-GOOGLE_OAUTH_CLIENT_SECRET = require_env("GOOGLE_OAUTH_CLIENT_SECRET")
-
-SOCIALACCOUNT_PROVIDERS = {
-    "google": {
-        "APP": {
-            "client_id": GOOGLE_OAUTH_CLIENT_ID,
-            "secret": GOOGLE_OAUTH_CLIENT_SECRET,
-        },
-        "SCOPE": ["profile", "email", "openid"],
-        "AUTH_PARAMS": {"access_type": "online"},
-        "OAUTH_PKCE_ENABLED": True,
-        "FETCH_USERINFO": True,
-        "EMAIL_AUTHENTICATION": True,
-    }
-}
-
-SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
-SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
-SOCIALACCOUNT_LOGIN_ON_GET = True
-
 # ──────────────────────────────────────────────────────────────────────────────
-# 10. INTERNATIONALISATION
+# INTERNATIONALISATION
 # ──────────────────────────────────────────────────────────────────────────────
 LANGUAGE_CODE = "en-us"
 LANGUAGES = [
@@ -307,7 +229,7 @@ USE_I18N = True
 USE_TZ = True
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 11. EMAIL
+# EMAIL
 # ──────────────────────────────────────────────────────────────────────────────
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST: str = require_env("EMAIL_HOST")
@@ -319,7 +241,7 @@ EMAIL_HOST_PASSWORD: str = require_env("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL: str = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 12. CELERY
+# CELERY
 # ──────────────────────────────────────────────────────────────────────────────
 CELERY_BROKER_URL: str = f"{_redis_url}/1"
 CELERY_RESULT_BACKEND: str = f"{_redis_url}/2"
@@ -331,168 +253,22 @@ CELERY_TASK_TRACK_STARTED: bool = True
 CELERY_TASK_TIME_LIMIT: int = 30 * 60
 CELERY_TASK_SOFT_TIME_LIMIT: int = 25 * 60
 
+CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+
 if _redis_url and _redis_url.startswith("rediss://"):
     _ssl_config = {"ssl_cert_reqs": ssl.CERT_REQUIRED}
     CELERY_BROKER_USE_SSL = _ssl_config
     CELERY_REDIS_BACKEND_USE_SSL = _ssl_config
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 13. ASGI
+# ASGI
 # ──────────────────────────────────────────────────────────────────────────────
 ASGI_APPLICATION = "cbe_res_hub.asgi.application"
-
-# ──────────────────────────────────────────────────────────────────────────────
-# 14. LOGGING
-# ──────────────────────────────────────────────────────────────────────────────
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "filters": {
-        "require_debug_false": {"()": "django.utils.log.RequireDebugFalse"},
-        "require_debug_true": {"()": "django.utils.log.RequireDebugTrue"},
-        "skip_static_requests": {
-            "()": "django.utils.log.CallbackFilter",
-            "callback": lambda record: (
-                not record.getMessage().startswith("GET /static/")
-            ),
-        },
-    },
-    "formatters": {
-        "verbose": {
-            "format": "[{asctime}] {levelname:8} {name:30} {module:15} {funcName:15} {lineno:4d} | {message}",
-            "style": "{",
-            "datefmt": "%Y-%m-%d %H:%M:%S",
-        },
-        "simple": {
-            "format": "[{asctime}] {levelname} {name} | {message}",
-            "style": "{",
-            "datefmt": "%Y-%m-%d %H:%M:%S",
-        },
-        "json": {
-            "()": "pythonjsonlogger.json.JsonFormatter",
-            "format": "%(asctime)s %(name)s %(levelname)s %(module)s %(funcName)s %(lineno)d %(message)s",
-            "datefmt": "%Y-%m-%d %H:%M:%S",
-        },
-        "access": {
-            "format": "[{asctime}] {message}",
-            "style": "{",
-            "datefmt": "%Y-%m-%d %H:%M:%S",
-        },
-    },
-    "handlers": {
-        "stdout": {
-            "level": "INFO",
-            "class": "logging.StreamHandler",
-            "stream": sys.stdout,
-            "formatter": "json" if _prod else "simple",
-        },
-        "stderr": {
-            "level": "ERROR",
-            "class": "logging.StreamHandler",
-            "stream": sys.stderr,
-            "formatter": "verbose",
-        },
-        "app_file": {
-            "level": "INFO",
-            "class": "logging.StreamHandler",
-            "stream": sys.stdout,
-            "formatter": "verbose",
-        },
-        "error_file": {
-            "level": "ERROR",
-            "class": "logging.StreamHandler",
-            "stream": sys.stderr,
-            "formatter": "verbose",
-        },
-        "request_file": {
-            "level": "INFO",
-            "class": "logging.StreamHandler",
-            "stream": sys.stdout,
-            "formatter": "access",
-            "filters": ["skip_static_requests"],
-        },
-        "celery_file": {
-            "level": "INFO",
-            "class": "logging.StreamHandler",
-            "stream": sys.stdout,
-            "formatter": "verbose",
-        },
-        "structured": {
-            "level": "INFO",
-            "class": "logging.StreamHandler",
-            "stream": sys.stdout,
-            "formatter": "json",
-        },
-        "dev_console": {
-            "level": "DEBUG",
-            "class": "logging.StreamHandler",
-            "formatter": "verbose",
-            "filters": ["require_debug_true"],
-        },
-    },
-    "loggers": {
-        "": {
-            "handlers": ["stdout", "stderr"],
-            "level": "DEBUG" if DEBUG else "INFO",
-            "propagate": False,
-        },
-        "django": {
-            "handlers": ["stdout", "stderr"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        "django.request": {
-            "handlers": ["request_file", "error_file", "stderr"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        "django.security": {
-            "handlers": ["stdout", "stderr"],
-            "level": "WARNING",
-            "propagate": False,
-        },
-        "django.db.backends": {
-            "handlers": ["stdout"],
-            "level": "WARNING",
-            "propagate": False,
-        },
-        "accounts": {
-            "handlers": ["app_file", "error_file", "structured"],
-            "level": "DEBUG" if DEBUG else "INFO",
-            "propagate": False,
-        },
-        "cms": {
-            "handlers": ["app_file", "error_file", "structured"],
-            "level": "DEBUG" if DEBUG else "INFO",
-            "propagate": False,
-        },
-        "resources": {
-            "handlers": ["app_file", "error_file", "structured"],
-            "level": "DEBUG" if DEBUG else "INFO",
-            "propagate": False,
-        },
-        "celery": {
-            "handlers": ["celery_file", "stdout", "stderr"],
-            "level": "INFO",
-            "propagate": False,
-        },
-    },
-}
 
 SLOW_REQUEST_THRESHOLD: float = 4.0
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 15. DJANGO-AXES
-# ──────────────────────────────────────────────────────────────────────────────
-AXES_FAILURE_LIMIT: int = 4
-AXES_COOLOFF_TIME = timedelta(minutes=15)
-AXES_LOCKOUT_PARAMETERS = ["ip_address", ["username", "user_agent"]]
-AXES_ACCESS_FAILURE_LOG_PER_USER_LIMIT: int = 250
-AXES_LOCKOUT_TEMPLATE = str(BASE_DIR / "website/templates/axes/lockout.html")
-AXES_RESET_ON_SUCCESS: bool = True
-
-# ──────────────────────────────────────────────────────────────────────────────
-# 16. RATE LIMITING
+# RATE LIMITING
 # ──────────────────────────────────────────────────────────────────────────────
 RATELIMIT_BACKEND = "redis" if _redis_url else "cache"
 RATELIMIT_REDIS = {
@@ -519,40 +295,16 @@ RATELIMIT_MIDDLEWARE = {
     "KEY_FUNCTION": "django_smart_ratelimit.utils.get_ip_key",
 }
 
-# ──────────────────────────────────────────────────────────────────────────────
-# 17. THIRD-PARTY APP SETTINGS
-# ──────────────────────────────────────────────────────────────────────────────
-TINYMCE_DEFAULT_CONFIG = {
-    "theme": "silver",
-    "height": 800,
-    "width": "100%",
-    "min_width": 800,
-    "menubar": "file edit view insert format tools table help",
-    "plugins": (
-        "accordion autosave autoresize advlist autolink lists link image charmap "
-        "preview anchor searchreplace visualblocks fullscreen insertdatetime media "
-        "table code help wordcount save"
-    ),
-    "toolbar": (
-        "undo redo | bold italic underline strikethrough | fontselect fontsizeselect "
-        "formatselect | alignleft aligncenter alignright alignjustify | outdent indent | "
-        "numlist bullist | forecolor backcolor removeformat | pagebreak | charmap | "
-        "fullscreen preview save | insertfile image media link | code"
-    ),
-    "content_style": "body { font-family: Inter, sans-serif; font-size: 14px; }",
-    "custom_undo_redo_levels": 10,
-}
-TINYMCE_COMPRESSOR: bool = False
-TAGGIT_CASE_INSENSITIVE: bool = True
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 20. MISC / SITE IDENTITY
+# MISC & SITE IDENTITY
 # ──────────────────────────────────────────────────────────────────────────────
 SITE_URL: str = require_env("SITE_URL")
 SITE_NAME: str = require_env("SITE_NAME")
 admin_email = require_env("ADMIN_EMAIL")
 ADMINS: list[tuple[str, str]] = [(require_env("ADMIN_NAME"), admin_email)]
 SERVER_EMAIL: str = admin_email
+
 PHONENUMBER_DB_FORMAT: str = "E164"
 
 cache_timeout_env_var = os.getenv("CACHE_TIMEOUT")
@@ -565,9 +317,9 @@ contact_phone_env_var = os.getenv("CONTACT_PHONE")
 CONTACT_PHONE: str = str(contact_phone_env_var) if contact_phone_env_var else ""
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 21. WAGTAIL
+# WAGTAIL
 # ──────────────────────────────────────────────────────────────────────────────
-WAGTAIL_SITE_NAME = "CBE Resource Hub"
+WAGTAIL_SITE_NAME = SITE_NAME
 WAGTAILADMIN_BASE_URL = SITE_URL
 WAGTAILDOCS_SERVE_METHOD = "redirect"
 
@@ -582,99 +334,10 @@ WAGTAIL_AUTO_UPDATE_PREVIEW_INTERVAL = 1500
 
 WAGTAIL_EDITING_SESSION_PING_INTERVAL = 55000
 
-# ── django-nh3 settings ──────────────────────────────────────────────────
-NH3_ALLOWED_TAGS = {
-    "a",
-    "abbr",
-    "acronym",
-    "address",
-    "area",
-    "article",
-    "aside",
-    "b",
-    "bdi",
-    "bdo",
-    "big",
-    "blockquote",
-    "br",
-    "caption",
-    "center",
-    "cite",
-    "code",
-    "col",
-    "colgroup",
-    "data",
-    "dd",
-    "del",
-    "details",
-    "dfn",
-    "div",
-    "dl",
-    "dt",
-    "em",
-    "figcaption",
-    "figure",
-    "footer",
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "h6",
-    "header",
-    "hgroup",
-    "hr",
-    "i",
-    "img",
-    "ins",
-    "kbd",
-    "li",
-    "map",
-    "mark",
-    "nav",
-    "ol",
-    "p",
-    "pre",
-    "q",
-    "rp",
-    "rt",
-    "ruby",
-    "s",
-    "samp",
-    "section",
-    "small",
-    "span",
-    "strike",
-    "strong",
-    "sub",
-    "summary",
-    "sup",
-    "table",
-    "tbody",
-    "td",
-    "tfoot",
-    "th",
-    "thead",
-    "time",
-    "tr",
-    "tt",
-    "u",
-    "ul",
-    "var",
-    "wbr",
-}
 
-NH3_ALLOWED_ATTRIBUTES = {
-    "*": {"class", "title", "dir", "lang"},
-    "a": {"href", "name", "target"},
-    "img": {"src", "alt", "width", "height"},
-    "table": {"border", "cellpadding", "cellspacing", "summary"},
-    "th": {"scope", "colspan", "rowspan"},
-    "td": {"colspan", "rowspan"},
-}
-
-NH3_CLEAN_CONTENT_TAGS = {"script", "style"}
-NH3_LINK_REL = "noopener noreferrer nofollow"
-NH3_STRIP_COMMENTS = True
-
-NH3_ALLOWED_URL_SCHEMES = {"http", "https", "mailto", "tel"}
+# Import all sub-modules so a single `from settings.base import *` pulls everything.
+# Each module appends/updates the namespace created above.
+from .auth import *  # noqa: E402, F401, F403
+from .logging import *  # noqa: E402, F401, F403
+from .packages import *  # noqa: E402, F401, F403
+from .storage import *  # noqa: E402, F401, F403

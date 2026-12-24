@@ -22,6 +22,7 @@ from accounts.tests.base import AccountsBaseTestcase
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
+
 def _post_json(client, url, payload):
     """POST JSON body and return response."""
     return client.post(
@@ -32,6 +33,7 @@ def _post_json(client, url, payload):
 
 
 # ── IsAdminMixin (access control shared across all views) ────────────────────
+
 
 class IsAdminMixinTests(AccountsBaseTestcase):
     """
@@ -64,11 +66,15 @@ class IsAdminMixinTests(AccountsBaseTestcase):
         self.assertIn(response.status_code, [302, 403])
 
     def test_anonymous_redirected_from_user_edit(self):
-        response = self.client.get(reverse("management:user_edit", kwargs={"pk": self.user.pk}))
+        response = self.client.get(
+            reverse("management:user_edit", kwargs={"pk": self.user.pk})
+        )
         self.assertIn(response.status_code, [302, 403])
 
     def test_anonymous_redirected_from_user_delete(self):
-        response = self.client.get(reverse("management:user_delete", kwargs={"pk": self.user.pk}))
+        response = self.client.get(
+            reverse("management:user_delete", kwargs={"pk": self.user.pk})
+        )
         self.assertIn(response.status_code, [302, 403])
 
     # ── standard user ─────────────────────────────────────────────────────────
@@ -104,24 +110,30 @@ class IsAdminMixinTests(AccountsBaseTestcase):
 
     def test_admin_can_access_user_edit(self):
         self.login_as_admin()
-        response = self.client.get(reverse("management:user_edit", kwargs={"pk": self.user.pk}))
+        response = self.client.get(
+            reverse("management:user_edit", kwargs={"pk": self.user.pk})
+        )
         self.assertEqual(response.status_code, 200)
 
     def test_admin_can_access_user_delete(self):
         self.login_as_admin()
-        response = self.client.post(reverse("management:user_delete", kwargs={"pk": self.user.pk}))
+        response = self.client.post(
+            reverse("management:user_delete", kwargs={"pk": self.user.pk})
+        )
         self.assertEqual(response.status_code, 302)
 
     def test_forbidden_response_on_get_for_user_delete(self):
         self.login_as_admin()
-        response = self.client.get(reverse("management:user_delete", kwargs={"pk": self.user.pk}))
+        response = self.client.get(
+            reverse("management:user_delete", kwargs={"pk": self.user.pk})
+        )
         self.assertEqual(response.status_code, 405)
 
 
 # ── AdminUserListView ─────────────────────────────────────────────────────────
 
-class AdminUserListViewTests(AccountsBaseTestcase):
 
+class AdminUserListViewTests(AccountsBaseTestcase):
     def setUp(self):
         self.login_as_admin()
         self.url = reverse("management:user_list")
@@ -175,8 +187,8 @@ class AdminUserListViewTests(AccountsBaseTestcase):
 
 # ── AdminUserCreateView ───────────────────────────────────────────────────────
 
-class AdminUserCreateViewTests(AccountsBaseTestcase):
 
+class AdminUserCreateViewTests(AccountsBaseTestcase):
     def setUp(self):
         self.login_as_admin()
         self.url = reverse("management:user_add")
@@ -233,7 +245,10 @@ class AdminUserCreateViewTests(AccountsBaseTestcase):
         self.assertNotEqual(user.username, "")
 
     def test_creating_vendor_role_sets_is_vendor_flag(self):
-        self.client.post(self.url, data=self._valid_payload(role=CustomUser.Role.VENDOR, is_vendor=True))
+        self.client.post(
+            self.url,
+            data=self._valid_payload(role=CustomUser.Role.VENDOR, is_vendor=True),
+        )
         user = CustomUser.objects.get(email="newuser@example.com")
         self.assertTrue(user.is_vendor)
         self.assertEqual(user.role, CustomUser.Role.VENDOR)
@@ -258,8 +273,8 @@ class AdminUserCreateViewTests(AccountsBaseTestcase):
 
 # ── AdminUserUpdateView ───────────────────────────────────────────────────────
 
-class AdminUserUpdateViewTests(AccountsBaseTestcase):
 
+class AdminUserUpdateViewTests(AccountsBaseTestcase):
     def setUp(self):
         self.login_as_admin()
         self.url = reverse("management:user_edit", kwargs={"pk": self.user.pk})
@@ -305,7 +320,10 @@ class AdminUserUpdateViewTests(AccountsBaseTestcase):
         self.assertRedirects(response, reverse("management:user_list"))
 
     def test_valid_post_can_promote_user_to_vendor(self):
-        self.client.post(self.url, data=self._valid_payload(role=CustomUser.Role.VENDOR, is_vendor=True))
+        self.client.post(
+            self.url,
+            data=self._valid_payload(role=CustomUser.Role.VENDOR, is_vendor=True),
+        )
         self.user.refresh_from_db()
         self.assertEqual(self.user.role, CustomUser.Role.VENDOR)
         self.assertTrue(self.user.is_vendor)
@@ -336,6 +354,7 @@ class AdminUserUpdateViewTests(AccountsBaseTestcase):
 
 
 # ── AdminUserDeleteView ───────────────────────────────────────────────────────
+
 
 class AdminUserDeleteViewTests(AccountsBaseTestcase):
     """
@@ -370,8 +389,8 @@ class AdminUserDeleteViewTests(AccountsBaseTestcase):
 
 # ── AdminUserBulkToggleView ───────────────────────────────────────────────────
 
-class AdminUserBulkToggleViewTests(AccountsBaseTestcase):
 
+class AdminUserBulkToggleViewTests(AccountsBaseTestcase):
     def setUp(self):
         self.login_as_admin()
         self.url = reverse("management:user_bulk_toggle")
@@ -395,29 +414,38 @@ class AdminUserBulkToggleViewTests(AccountsBaseTestcase):
     # ── disable ───────────────────────────────────────────────────────────────
 
     def test_disable_sets_users_inactive(self):
-        _post_json(self.client, self.url, {"action": "disable", "user_ids": self._ids(self.target_a, self.target_b)})
+        _post_json(
+            self.client,
+            self.url,
+            {"action": "disable", "user_ids": self._ids(self.target_a, self.target_b)},
+        )
         self.target_a.refresh_from_db()
         self.target_b.refresh_from_db()
         self.assertFalse(self.target_a.is_active)
         self.assertFalse(self.target_b.is_active)
 
     def test_disable_returns_json_success(self):
-        response = _post_json(self.client, self.url, {"action": "disable", "user_ids": self._ids(self.target_a)})
+        response = _post_json(
+            self.client,
+            self.url,
+            {"action": "disable", "user_ids": self._ids(self.target_a)},
+        )
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content)
         self.assertTrue(data.get("success"))
 
     def test_disable_self_is_forbidden(self):
         response = _post_json(
-            self.client, self.url,
-            {"action": "disable", "user_ids": [self.admin.pk]}
+            self.client, self.url, {"action": "disable", "user_ids": [self.admin.pk]}
         )
         self.assertEqual(response.status_code, 403)
         data = json.loads(response.content)
         self.assertIn("error", data)
 
     def test_disable_self_does_not_deactivate_admin(self):
-        _post_json(self.client, self.url, {"action": "disable", "user_ids": [self.admin.pk]})
+        _post_json(
+            self.client, self.url, {"action": "disable", "user_ids": [self.admin.pk]}
+        )
         self.admin.refresh_from_db()
         self.assertTrue(self.admin.is_active)
 
@@ -427,12 +455,20 @@ class AdminUserBulkToggleViewTests(AccountsBaseTestcase):
         # first disable them
         self.target_a.is_active = False
         self.target_a.save(update_fields=["is_active"])
-        _post_json(self.client, self.url, {"action": "enable", "user_ids": self._ids(self.target_a)})
+        _post_json(
+            self.client,
+            self.url,
+            {"action": "enable", "user_ids": self._ids(self.target_a)},
+        )
         self.target_a.refresh_from_db()
         self.assertTrue(self.target_a.is_active)
 
     def test_enable_returns_json_success(self):
-        response = _post_json(self.client, self.url, {"action": "enable", "user_ids": self._ids(self.target_a)})
+        response = _post_json(
+            self.client,
+            self.url,
+            {"action": "enable", "user_ids": self._ids(self.target_a)},
+        )
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content)
         self.assertTrue(data.get("success"))
@@ -440,15 +476,23 @@ class AdminUserBulkToggleViewTests(AccountsBaseTestcase):
     # ── invalid payloads ─────────────────────────────────────────────────────
 
     def test_invalid_action_returns_400(self):
-        response = _post_json(self.client, self.url, {"action": "nuke", "user_ids": self._ids(self.target_a)})
+        response = _post_json(
+            self.client,
+            self.url,
+            {"action": "nuke", "user_ids": self._ids(self.target_a)},
+        )
         self.assertEqual(response.status_code, 400)
 
     def test_empty_user_ids_returns_400(self):
-        response = _post_json(self.client, self.url, {"action": "disable", "user_ids": []})
+        response = _post_json(
+            self.client, self.url, {"action": "disable", "user_ids": []}
+        )
         self.assertEqual(response.status_code, 400)
 
     def test_missing_action_field_returns_400(self):
-        response = _post_json(self.client, self.url, {"user_ids": self._ids(self.target_a)})
+        response = _post_json(
+            self.client, self.url, {"user_ids": self._ids(self.target_a)}
+        )
         self.assertEqual(response.status_code, 400)
 
     def test_malformed_json_returns_400(self):
@@ -463,30 +507,45 @@ class AdminUserBulkToggleViewTests(AccountsBaseTestcase):
 
     def test_anonymous_cannot_use_bulk_toggle(self):
         self.client.logout()
-        response = _post_json(self.client, self.url, {"action": "disable", "user_ids": self._ids(self.target_a)})
+        response = _post_json(
+            self.client,
+            self.url,
+            {"action": "disable", "user_ids": self._ids(self.target_a)},
+        )
         self.assertIn(response.status_code, [302, 403])
 
     def test_standard_user_cannot_use_bulk_toggle(self):
         self.login_as_user()
-        response = _post_json(self.client, self.url, {"action": "disable", "user_ids": self._ids(self.target_a)})
+        response = _post_json(
+            self.client,
+            self.url,
+            {"action": "disable", "user_ids": self._ids(self.target_a)},
+        )
         self.assertIn(response.status_code, [302, 403])
 
     def test_vendor_cannot_use_bulk_toggle(self):
         self.login_as_vendor()
-        response = _post_json(self.client, self.url, {"action": "disable", "user_ids": self._ids(self.target_a)})
+        response = _post_json(
+            self.client,
+            self.url,
+            {"action": "disable", "user_ids": self._ids(self.target_a)},
+        )
         self.assertIn(response.status_code, [302, 403])
 
     # ── edge cases ───────────────────────────────────────────────────────────
 
     def test_bulk_toggle_with_nonexistent_ids_is_harmless(self):
         """update() on a queryset with no matching rows silently returns 0."""
-        response = _post_json(self.client, self.url, {"action": "enable", "user_ids": [99999, 99998]})
+        response = _post_json(
+            self.client, self.url, {"action": "enable", "user_ids": [99999, 99998]}
+        )
         self.assertEqual(response.status_code, 200)
 
     def test_mixed_ids_only_updates_valid_users(self):
         response = _post_json(
-            self.client, self.url,
-            {"action": "disable", "user_ids": [self.target_a.pk, 99999]}
+            self.client,
+            self.url,
+            {"action": "disable", "user_ids": [self.target_a.pk, 99999]},
         )
         self.assertEqual(response.status_code, 200)
         self.target_a.refresh_from_db()

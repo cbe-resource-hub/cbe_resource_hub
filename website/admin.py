@@ -6,6 +6,7 @@ from seo.admin import SEOAdminMixin
 from .models import ContactMessage, Partner, EmailSubscriber
 from core.admin_actions import export_as_csv_action
 
+
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
     list_display = ("name", "email", "phone", "subject", "message", "created_at")
@@ -58,7 +59,14 @@ class EmailSubscriberAdmin(admin.ModelAdmin):
     actions = [
         export_as_csv_action(
             "Export selected subscribers to CSV",
-            fields=["id", "full_name", "email", "opted_out", "created_at", "updated_at"],
+            fields=[
+                "id",
+                "full_name",
+                "email",
+                "opted_out",
+                "created_at",
+                "updated_at",
+            ],
         )
     ]
 

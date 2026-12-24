@@ -17,15 +17,11 @@ import os
 import sys
 
 # ── Detect test runs before importing anything else ──────────────────────────
-_testing = (
-        "pytest" in sys.modules
-        or "pytest" in sys.argv[0]
-        or "test" in sys.argv
-)
+_testing = "pytest" in sys.modules or "pytest" in sys.argv[0] or "test" in sys.argv
 
 _environment = os.getenv("ENVIRONMENT")
 
-if _testing or _environment == "testing":
+if _testing or (_environment == "testing"):
     from .testing import *  # noqa: F401, F403
 elif _environment == "production":
     from .production import *  # noqa: F401, F403

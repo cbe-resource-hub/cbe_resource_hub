@@ -9,6 +9,7 @@ by the AccountAdapter; users never type a username.
 
 Future-proofed for the multivendor marketplace with is_vendor flag and role.
 """
+
 from __future__ import annotations
 
 from django.contrib.auth.models import AbstractUser, UserManager
@@ -31,6 +32,7 @@ class EmailUserManager(UserManager):
         # Auto-generate username from email if not provided
         if not extra_fields.get("username"):
             from accounts.adapters import _slugify_username, _unique_username
+
             extra_fields["username"] = _unique_username(_slugify_username(email))
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
@@ -126,7 +128,7 @@ class CustomUser(AbstractUser):
         return self.get_full_name() or self.email
 
     def save(self, *args, **kwargs):
-        
+
         if self.role == CustomUser.Role.VENDOR and not self.is_vendor:
             self.is_vendor = True
         if self.is_vendor and not self.role == CustomUser.Role.VENDOR:
@@ -139,5 +141,9 @@ class CustomUser(AbstractUser):
     @property
     def is_content_vendor(self) -> bool:
         """True if the user is flagged as a vendor or has the vendor role."""
-        return self.is_vendor or self.role == self.Role.VENDOR or \
-            self.is_superuser or self.role == self.Role.ADMIN
+        return (
+            self.is_vendor
+            or self.role == self.Role.VENDOR
+            or self.is_superuser
+            or self.role == self.Role.ADMIN
+        )

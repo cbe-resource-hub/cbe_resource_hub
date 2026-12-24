@@ -148,7 +148,9 @@ class CycleSummary:
 
     @property
     def elapsed(self) -> str:
-        return str(self.end_time - self.start_time).split(".")[0] if self.end_time else "—"
+        return (
+            str(self.end_time - self.start_time).split(".")[0] if self.end_time else "—"
+        )
 
 
 def probe(url: str, timeout: int) -> RequestResult:
@@ -162,18 +164,37 @@ def probe(url: str, timeout: int) -> RequestResult:
             response_time_ms=_elapsed_ms(start),
         )
     except Timeout:
-        return RequestResult(url=url, status_code=None, response_time_ms=_elapsed_ms(start), error="Timeout")
+        return RequestResult(
+            url=url,
+            status_code=None,
+            response_time_ms=_elapsed_ms(start),
+            error="Timeout",
+        )
     except ConnectionError:
-        return RequestResult(url=url, status_code=None, response_time_ms=_elapsed_ms(start), error="ConnectionError")
+        return RequestResult(
+            url=url,
+            status_code=None,
+            response_time_ms=_elapsed_ms(start),
+            error="ConnectionError",
+        )
     except RequestException as exc:
-        return RequestResult(url=url, status_code=None, response_time_ms=_elapsed_ms(start), error=str(exc)[:60])
+        return RequestResult(
+            url=url,
+            status_code=None,
+            response_time_ms=_elapsed_ms(start),
+            error=str(exc)[:60],
+        )
 
 
-def run_cycle(cycle_num: int, base_url: str, paths: list[str], delay: float, timeout: int) -> CycleSummary:
+def run_cycle(
+    cycle_num: int, base_url: str, paths: list[str], delay: float, timeout: int
+) -> CycleSummary:
     summary = CycleSummary(cycle_number=cycle_num)
     total = len(paths)
 
-    print(f"\n{bold(f'── Cycle {cycle_num} ──')}  started {dim(summary.start_time.strftime('%H:%M:%S'))}")
+    print(
+        f"\n{bold(f'── Cycle {cycle_num} ──')}  started {dim(summary.start_time.strftime('%H:%M:%S'))}"
+    )
     print(f"  {'#':<5} {'Status':<5} {'Time(ms)':>8}  URL")
     print(f"  {'─' * 5} {'─' * 5} {'─' * 8}  {'─' * 40}")
 
@@ -203,8 +224,12 @@ def _print_cycle_summary(summary: CycleSummary) -> None:
 
     print(f"\n  {bold('Summary — Cycle')} {summary.cycle_number}")
     print(f"  Requests : {summary.total}")
-    print(f"  Success  : {green(str(summary.ok_count))} ({summary.success_rate}%)  {ok_bar}")
-    print(f"  Errors   : {red(str(summary.error_count))} ({summary.error_rate}%)  {error_bar}")
+    print(
+        f"  Success  : {green(str(summary.ok_count))} ({summary.success_rate}%)  {ok_bar}"
+    )
+    print(
+        f"  Errors   : {red(str(summary.error_count))} ({summary.error_rate}%)  {error_bar}"
+    )
     print(f"  Avg resp : {summary.avg_response_ms} ms")
     print(f"  Duration : {summary.elapsed}")
 
@@ -237,7 +262,9 @@ def _print_final_report(cycles: list[CycleSummary], overall_start: dt.datetime) 
         for result in cycle.results:
             results_by_url.setdefault(result.url, []).append(result)
 
-    persistent_failures = [url for url, results in results_by_url.items() if all(not r.ok for r in results)]
+    persistent_failures = [
+        url for url, results in results_by_url.items() if all(not r.ok for r in results)
+    ]
     if persistent_failures:
         print(f"\n  {bold(red('Persistently failing endpoints:'))}")
         for url in persistent_failures:
@@ -253,10 +280,21 @@ def parse_args() -> argparse.Namespace:
         description="Test availability of HTTP endpoints over multiple cycles.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Base URL to test against")
-    parser.add_argument("--cycles", type=int, default=DEFAULT_CYCLES, help="Number of polling cycles")
-    parser.add_argument("--delay", type=float, default=DEFAULT_DELAY, help="Seconds between requests")
-    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="Request timeout in seconds")
+    parser.add_argument(
+        "--base-url", default=DEFAULT_BASE_URL, help="Base URL to test against"
+    )
+    parser.add_argument(
+        "--cycles", type=int, default=DEFAULT_CYCLES, help="Number of polling cycles"
+    )
+    parser.add_argument(
+        "--delay", type=float, default=DEFAULT_DELAY, help="Seconds between requests"
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=DEFAULT_TIMEOUT,
+        help="Request timeout in seconds",
+    )
     return parser.parse_args()
 
 
@@ -280,11 +318,12 @@ def main() -> None:
             print(dim(f"\n  [Waiting {args.delay}s before next cycle…]"))
             time.sleep(args.delay)
 
-        all_cycles.append(run_cycle(cycle_num, args.base_url, TARGET_PATHS, args.delay, args.timeout))
+        all_cycles.append(
+            run_cycle(cycle_num, args.base_url, TARGET_PATHS, args.delay, args.timeout)
+        )
 
     _print_final_report(all_cycles, overall_start)
 
 
 if __name__ == "__main__":
     main()
-    

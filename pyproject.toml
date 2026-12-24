@@ -7,7 +7,7 @@ license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = [
     # ── Django core ───────────────────────────────────────────────────────────
-    "django==6.0.5",
+    "django==6.0.10",
     # ── Database ──────────────────────────────────────────────────────────────
     "psycopg[binary]==3.3.4",
     # ── Cache / Redis ─────────────────────────────────────────────────────────
@@ -17,7 +17,7 @@ dependencies = [
     # ── Auth / Accounts ───────────────────────────────────────────────────────
     "django-allauth==65.16.1",
     "django-allauth-ui==1.8.1",
-    "pyjwt==2.12.1",
+    "pyjwt==2.15.0",
     "django-axes==8.3.1",
     "django-phonenumber-field==8.4.0",
     "phonenumbers==9.0.30",
@@ -41,7 +41,7 @@ dependencies = [
     # ── Logging ───────────────────────────────────────────────────────────────
     "python-json-logger==4.1.0",
     # ── Images ───────────────────────────────────────────────────────────────
-    "pillow==12.2.0",
+    "pillow==13.0.0",
     # ── Environment ───────────────────────────────────────────────────────────
     "python-dotenv==1.2.2",
     # ── Server ────────────────────────────────────────────────────────────────
@@ -50,7 +50,7 @@ dependencies = [
     "amqp==5.3.1",
     "asgiref==3.11.1",
     "attrs==26.1.0",
-    "autobahn==25.12.2",
+    "autobahn==26.7.1",
     "automat==25.4.16",
     "billiard==4.2.4",
     "boolean-py==5.0",
@@ -58,7 +58,7 @@ dependencies = [
     "botocore==1.42.83",
     "cachecontrol==0.14.4",
     "cbor2==5.9.0",
-    "certifi==2026.2.25",
+    "certifi==2026.10.18",
     "cffi==2.0.0",
     "charset-normalizer==3.4.7",
     "click==8.3.2",
@@ -70,21 +70,21 @@ dependencies = [
     "cryptography==46.0.7",
     "defusedxml==0.7.1",
     "django-timezone-field==7.2.1",
-    "filelock==3.25.2",
+    "filelock==4.3.0",
     "hyperlink==21.0.0",
-    "idna==3.11",
+    "idna==3.15",
     "incremental==24.11.0",
     "jmespath==1.1.0",
     "kombu==5.6.2",
     "markdown-it-py==4.0.0",
     "mdurl==0.1.2",
-    "msgpack==1.1.2",
+    "msgpack==1.2.3",
     "packageurl-python==0.17.6",
     "packaging==26.0",
     "platformdirs==4.9.4",
     "prompt-toolkit==3.0.52",
     "psycopg-binary==3.3.4",
-    "pyasn1==0.6.3",
+    "pyasn1==0.6.5",
     "pyasn1-modules==0.4.2",
     "pycparser==3.0",
     "pygments==2.20.0",
@@ -100,22 +100,24 @@ dependencies = [
     "six==1.17.0",
     "slippers==0.6.3",
     "sortedcontainers==2.4.0",
-    "sqlparse==0.5.5",
+    "sqlparse==0.6.1",
     "tomli==2.4.1",
     "tomli-w==1.2.0",
-    "twisted==26.4.0rc2",
+    "twisted==26.10.0rc1",
     "txaio==25.12.2",
     "typeguard==2.13.3",
     "typing-extensions==4.15.0",
     "tzdata==2026.1",
     "tzlocal==5.3.1",
-    "ujson==5.12.1",
-    "urllib3==2.7.0",
+    "ujson==6.0.0",
+    "urllib3==2.8.0",
     "vine==5.1.0",
     "wcwidth==0.6.0",
     "zope-interface==8.2",
-    "wagtail>=7.4",
+    "wagtail==7.4.3",
     "django-nh3>=0.3.1",
+    "argon2-cffi>=25.1.0",
+    "soupsieve==4.0.0",
 ]
 
 [dependency-groups]

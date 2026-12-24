@@ -251,7 +251,7 @@ def resource_comment_post(request, resource_id):
             {
                 "notify": {
                     "type": "success",
-                    "message": "Comment posted! Thanks for sharing your feedback."
+                    "message": "Comment posted! Thanks for sharing your feedback.",
                 }
             }
         )
@@ -281,7 +281,7 @@ def resource_comment_post(request, resource_id):
         {
             "notify": {
                 "type": "error",
-                "message": "Please correct the errors in the form."
+                "message": "Please correct the errors in the form.",
             }
         }
     )

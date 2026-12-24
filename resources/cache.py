@@ -31,6 +31,7 @@ CACHE_TIMEOUT: int = getattr(settings, "CACHE_TIMEOUT", 3600)
 # Sidebar / filter helpers
 # ---------------------------------------------------------------------------
 
+
 def get_learning_areas() -> QuerySet[LearningArea]:
     """
     All LearningAreas ordered by name, cached for CACHE_TIMEOUT seconds.
@@ -39,7 +40,9 @@ def get_learning_areas() -> QuerySet[LearningArea]:
     key = "resources:learning_areas"
     qs = cache.get(key)
     if qs is None:
-        qs = LearningArea.objects.only("id", "name", "slug", "meta_description").order_by("name")
+        qs = LearningArea.objects.only(
+            "id", "name", "slug", "meta_description"
+        ).order_by("name")
         # Evaluate to a list so the cached object is stable (not a lazy QS)
         qs = list(qs)
         if qs:
@@ -57,7 +60,16 @@ def get_grades() -> QuerySet[Grade]:
     if qs is None:
         qs = list(
             Grade.objects.select_related("level")
-            .only("id", "name", "slug", "meta_description","order", "level__id", "level__name", "level__order")
+            .only(
+                "id",
+                "name",
+                "slug",
+                "meta_description",
+                "order",
+                "level__id",
+                "level__name",
+                "level__order",
+            )
             .order_by("level__order", "order")
         )
         if qs:
@@ -75,9 +87,7 @@ def get_education_levels() -> QuerySet[EducationLevel]:
     key = "resources:education_levels"
     qs = cache.get(key)
     if qs is None:
-        qs = list(
-            EducationLevel.objects.prefetch_related("grades").order_by("order")
-        )
+        qs = list(EducationLevel.objects.prefetch_related("grades").order_by("order"))
         if qs:
             cache.set(key, qs, CACHE_TIMEOUT)
     return qs
@@ -106,8 +116,9 @@ def get_academic_sessions() -> list[AcademicSession]:
     sessions = cache.get(key)
     if sessions is None:
         sessions = list(
-            AcademicSession.objects.select_related("current_year", "current_term")
-            .order_by("-current_year__year", "-current_term__term_number")
+            AcademicSession.objects.select_related(
+                "current_year", "current_term"
+            ).order_by("-current_year__year", "-current_term__term_number")
         )
         if sessions:
             cache.set(key, sessions, CACHE_TIMEOUT)
@@ -117,6 +128,7 @@ def get_academic_sessions() -> list[AcademicSession]:
 # ---------------------------------------------------------------------------
 # Slug-based single-object cache
 # ---------------------------------------------------------------------------
+
 
 def get_slug_based_object_or_404_with_cache(model: type[Model], slug: str):
     """
@@ -166,7 +178,7 @@ def get_home_stats() -> dict:
             ResourceItem.objects.filter(is_free=True)
             .values_list("resource_type")
             .annotate(cnt=Count("id"))
-            .order_by()          # remove default ordering to allow GROUP BY
+            .order_by()  # remove default ordering to allow GROUP BY
             .values_list("resource_type", "cnt")
         )
         stats = {

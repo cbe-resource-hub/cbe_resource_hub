@@ -45,7 +45,7 @@ class SiteSetting(models.Model):
             models.UniqueConstraint(
                 Lower("key"),
                 name="unique_site_setting_key",
-                violation_error_message="Site Setting key must be unique"
+                violation_error_message="Site Setting key must be unique",
             )
         ]
 
@@ -56,8 +56,13 @@ class SiteSetting(models.Model):
 class MenuManager(models.Manager):
     def get_queryset(self):
         return (
-            super().get_queryset().prefetch_related(
-                "items", "items__parent", "items__children", "items__parent__parent",
+            super()
+            .get_queryset()
+            .prefetch_related(
+                "items",
+                "items__parent",
+                "items__children",
+                "items__parent__parent",
             )
         )
 
@@ -82,7 +87,7 @@ class Menu(models.Model):
             models.UniqueConstraint(
                 Lower("name"),
                 name="unique_menu_name",
-                violation_error_message="Menu name must be unique"
+                violation_error_message="Menu name must be unique",
             )
         ]
 
@@ -93,8 +98,14 @@ class Menu(models.Model):
 class MenuItemsManager(models.Manager):
     def get_queryset(self):
         return (
-            super().get_queryset().select_related(
-                "menu", "parent", "parent__parent", "parent__menu", "parent__parent__parent",
+            super()
+            .get_queryset()
+            .select_related(
+                "menu",
+                "parent",
+                "parent__parent",
+                "parent__menu",
+                "parent__parent__parent",
             )
         )
 
@@ -150,6 +161,7 @@ class Page(SEOModel, SlugRedirectMixin, models.Model):
     editor (e.g. TinyMCE via django-tinymce) can be plugged in at the form
     layer without requiring a model migration.
     """
+
     title: str = models.CharField(max_length=200)
     slug: str = models.SlugField(
         unique=True,
@@ -178,6 +190,7 @@ class Page(SEOModel, SlugRedirectMixin, models.Model):
     def save(self, *args, **kwargs) -> None:
         if not self.slug:
             import cms.models
+
             self.slug = unique_slug_generator(slugify(self.title), 200, cms.models.Page)
         if self.title and not self.meta_title:
             self.meta_title = self.title[:60]

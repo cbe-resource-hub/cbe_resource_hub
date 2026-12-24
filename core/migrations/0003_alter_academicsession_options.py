@@ -4,14 +4,17 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0002_alter_term_options_alter_year_year'),
+        ("core", "0002_alter_term_options_alter_year_year"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='academicsession',
-            options={'ordering': ['current_year', 'current_term'], 'verbose_name': 'Academic Session', 'verbose_name_plural': 'Academic Sessions'},
+            name="academicsession",
+            options={
+                "ordering": ["current_year", "current_term"],
+                "verbose_name": "Academic Session",
+                "verbose_name_plural": "Academic Sessions",
+            },
         ),
     ]

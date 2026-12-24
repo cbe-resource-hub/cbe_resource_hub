@@ -5,21 +5,25 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0002_alter_customuser_email_alter_customuser_username'),
+        ("accounts", "0002_alter_customuser_email_alter_customuser_username"),
     ]
 
     operations = [
         migrations.AlterModelManagers(
-            name='customuser',
+            name="customuser",
             managers=[
-                ('objects', accounts.models.EmailUserManager()),
+                ("objects", accounts.models.EmailUserManager()),
             ],
         ),
         migrations.AlterField(
-            model_name='customuser',
-            name='username',
-            field=models.CharField(blank=True, help_text='Auto-generated from email. Not required at sign-up.', max_length=150, unique=True),
+            model_name="customuser",
+            name="username",
+            field=models.CharField(
+                blank=True,
+                help_text="Auto-generated from email. Not required at sign-up.",
+                max_length=150,
+                unique=True,
+            ),
         ),
     ]

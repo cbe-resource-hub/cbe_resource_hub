@@ -96,6 +96,7 @@ class GlobalSettingsContextProcessorTests(CMSBaseTestCase):
 
     def test_menus_values_are_menu_instances(self):
         from cms.models import Menu as MenuModel
+
         ctx = global_settings(self.request)
         for v in ctx["menus"].values():
             self.assertIsInstance(v, MenuModel)
@@ -147,10 +148,16 @@ class GlobalSettingsViaClientTests(CMSBaseTestCase):
 
     def test_site_settings_in_template_context(self):
         from django.urls import reverse
-        response = self.client.get(reverse("cms:page_detail", kwargs={"slug": self.page.slug}))
+
+        response = self.client.get(
+            reverse("cms:page_detail", kwargs={"slug": self.page.slug})
+        )
         self.assertIn("site_settings", response.context)
 
     def test_menus_in_template_context(self):
         from django.urls import reverse
-        response = self.client.get(reverse("cms:page_detail", kwargs={"slug": self.page.slug}))
+
+        response = self.client.get(
+            reverse("cms:page_detail", kwargs={"slug": self.page.slug})
+        )
         self.assertIn("menus", response.context)

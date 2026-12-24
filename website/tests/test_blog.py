@@ -227,6 +227,7 @@ class BlogCommentTests(WagtailPageTests):
         )
         self.assertEqual(response.status_code, 200)
         from website.models import BlogComment
+
         self.assertTrue(
             BlogComment.objects.filter(page=self.blog_post, name="Alice Anon").exists()
         )
@@ -246,15 +247,12 @@ class BlogCommentTests(WagtailPageTests):
         # Should get 422 with form errors
         self.assertEqual(response.status_code, 422)
         from website.models import BlogComment
-        self.assertFalse(
-            BlogComment.objects.filter(name="Bot").exists()
-        )
+
+        self.assertFalse(BlogComment.objects.filter(name="Bot").exists())
 
     # ── Spam filter: too many URLs ────────────────────────────────────────
     def test_spam_link_body_rejected(self):
-        spammy_body = " ".join(
-            [f"Buy at http://spam{i}.com" for i in range(10)]
-        )
+        spammy_body = " ".join([f"Buy at http://spam{i}.com" for i in range(10)])
         response = self.client.post(
             self.comment_url,
             {
@@ -275,6 +273,7 @@ class BlogCommentTests(WagtailPageTests):
     # ── Comments appear on blog detail page ──────────────────────────────
     def test_comments_shown_in_context(self):
         from website.models import BlogComment
+
         BlogComment.objects.create(
             page=self.blog_post,
             name="Visible User",
@@ -298,6 +297,7 @@ class BlogCommentTests(WagtailPageTests):
     # ── Auth user auto-fills identity ─────────────────────────────────────
     def test_auth_user_comment_uses_user_identity(self):
         from django.contrib.auth import get_user_model
+
         User = get_user_model()
         user = User.objects.create_user(
             username="testmember",
@@ -316,6 +316,7 @@ class BlogCommentTests(WagtailPageTests):
         )
         self.assertEqual(response.status_code, 200)
         from website.models import BlogComment
+
         comment = BlogComment.objects.filter(page=self.blog_post, user=user).first()
         self.assertIsNotNone(comment)
         self.assertEqual(comment.name, "Test Member")

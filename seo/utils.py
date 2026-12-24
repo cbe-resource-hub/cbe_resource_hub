@@ -7,6 +7,7 @@ def generate_meta_description(text, max_length=160):
 
     # Strip HTML tags if present
     from django.utils.html import strip_tags
+
     clean_text = strip_tags(text)
 
     # Truncate to max_length
@@ -15,13 +16,13 @@ def generate_meta_description(text, max_length=160):
 
     # Find last complete sentence within limit
     truncated = clean_text[:max_length]
-    last_period = truncated.rfind('.')
+    last_period = truncated.rfind(".")
 
     if last_period > max_length * 0.7:  # If we have at least 70% of text
-        return clean_text[:last_period + 1]
+        return clean_text[: last_period + 1]
 
     # Otherwise just truncate with ellipsis
-    return clean_text[:max_length - 3] + '...'
+    return clean_text[: max_length - 3] + "..."
 
 
 def generate_keywords(name, *additional_terms):

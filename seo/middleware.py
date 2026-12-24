@@ -23,12 +23,11 @@ class SlugRedirectMiddleware:
 
     # Views that use slug-based URLs
     SLUG_VIEWS = {
-        'resources:resource_detail',
-        'resources:learning_area_details',
-        'resources:grade_details',
-        'resources:education_level_details',
-        'cms:page_detail',
-
+        "resources:resource_detail",
+        "resources:learning_area_details",
+        "resources:grade_details",
+        "resources:education_level_details",
+        "cms:page_detail",
     }
 
     # Cache timeout: 28 days (redirects rarely change once created)
@@ -71,12 +70,12 @@ class SlugRedirectMiddleware:
                 return None
 
             # Extract slug from URL
-            old_slug = match.kwargs.get('slug')
+            old_slug = match.kwargs.get("slug")
             if not old_slug:
                 return None
 
             # Check cache first
-            cache_key = f'slug_redirect_{old_slug}'
+            cache_key = f"slug_redirect_{old_slug}"
             new_slug = cache.get(cache_key)
 
             if new_slug is None:
@@ -88,15 +87,16 @@ class SlugRedirectMiddleware:
                     cache.set(cache_key, new_slug, self.CACHE_TIMEOUT)
                 else:
                     # Cache the miss to avoid repeated DB queries
-                    cache.set(cache_key, '', 60 * 5)  # 5 minutes
+                    cache.set(cache_key, "", 60 * 5)  # 5 minutes
                     return None
-            elif new_slug == '':
+            elif new_slug == "":
                 # Cached miss
                 return None
 
             # We have a redirect - build new URL
             from django.urls import reverse
-            new_url = reverse(view_name, kwargs={'slug': new_slug})
+
+            new_url = reverse(view_name, kwargs={"slug": new_slug})
 
             # Preserve query string
             if request.GET:

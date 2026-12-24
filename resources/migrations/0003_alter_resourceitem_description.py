@@ -5,15 +5,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('resources', '0002_resourceitem_resource_type_and_more'),
+        ("resources", "0002_resourceitem_resource_type_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='resourceitem',
-            name='description',
+            model_name="resourceitem",
+            name="description",
             field=tinymce.models.HTMLField(),
         ),
     ]

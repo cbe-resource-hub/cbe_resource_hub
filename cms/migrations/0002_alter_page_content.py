@@ -5,15 +5,16 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('cms', '0001_initial'),
+        ("cms", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='page',
-            name='content',
-            field=tinymce.models.HTMLField(help_text='Page body — supports HTML (wire up TinyMCE in admin).'),
+            model_name="page",
+            name="content",
+            field=tinymce.models.HTMLField(
+                help_text="Page body — supports HTML (wire up TinyMCE in admin)."
+            ),
         ),
     ]

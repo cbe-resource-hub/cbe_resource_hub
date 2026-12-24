@@ -3,7 +3,7 @@ from files.models import File
 
 
 class Command(BaseCommand):
-    help = 'Check for orphaned file records (files missing from storage)'
+    help = "Check for orphaned file records (files missing from storage)"
 
     def handle(self, *args, **options):
         files = File.objects.all()
@@ -22,13 +22,11 @@ class Command(BaseCommand):
 
         if orphaned:
             self.stdout.write(
-                self.style.ERROR(
-                    f"\nFound {len(orphaned)} orphaned file(s)."
-                )
+                self.style.ERROR(f"\nFound {len(orphaned)} orphaned file(s).")
             )
 
             # Ask if user wants to delete orphaned records
-            if input("Delete orphaned records? (yes/no): ").lower() == 'yes':
+            if input("Delete orphaned records? (yes/no): ").lower() == "yes":
                 for file_obj in orphaned:
                     self.stdout.write(f"Deleting {file_obj.title}...")
                     file_obj.delete()
@@ -36,6 +34,4 @@ class Command(BaseCommand):
                     self.style.SUCCESS(f"Deleted {len(orphaned)} orphaned records.")
                 )
         else:
-            self.stdout.write(
-                self.style.SUCCESS("No orphaned files found!")
-            )
+            self.stdout.write(self.style.SUCCESS("No orphaned files found!"))

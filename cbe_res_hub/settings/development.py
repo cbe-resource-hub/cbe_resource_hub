@@ -9,6 +9,7 @@ Inherits everything from base and applies:
   - Elevated log level when DEBUG=True
 
 """
+
 import ast
 import os
 from urllib.parse import urlparse, parse_qsl
@@ -23,28 +24,17 @@ from .base import (
     WAGTAIL_APPS,
     BASE_DIR,
     DEBUG,
-    _cf_settings,
-    require_env,
 )
-
-# ── Local filesystem storage ──────────────────────────────────────────────────
-STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
-    "protected": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "public_files": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "dbbackup": {
-        "BACKEND": "helpers.cloudflare.storages.DbBackupPrivateStorage",
-        "OPTIONS": _cf_settings.CLOUDFLARE_R2_BACKUP_CONFIG_OPTIONS,
-    },
-}
+from .functions import require_env, silky_intercept_func
 
 # ── Optional tools (debug_toolbar, silk) ─────────────────────────────────────
 LOCAL_APPS: list[str] = []
 LOCAL_MIDDLEWARE: list[str] = []
 
 enable_debug_toolbar = os.getenv("ENABLE_DEBUG_TOOLBAR", "True")
-ENABLE_DEBUG_TOOLBAR = ast.literal_eval(enable_debug_toolbar) if enable_debug_toolbar and DEBUG else False
+ENABLE_DEBUG_TOOLBAR = (
+    ast.literal_eval(enable_debug_toolbar) if enable_debug_toolbar and DEBUG else False
+)
 
 if ENABLE_DEBUG_TOOLBAR:
     LOCAL_APPS.append("debug_toolbar")
@@ -57,8 +47,11 @@ if ENABLE_SILK:
     LOCAL_APPS.append("silk")
     LOCAL_MIDDLEWARE.append("silk.middleware.SilkyMiddleware")
     SILKY_PYTHON_PROFILER = True
+    SILKY_INTERCEPT_FUNC = silky_intercept_func
 
-INSTALLED_APPS: list[str] = DEFAULT_APPS + THIRD_PARTY_APPS + MY_APPS + WAGTAIL_APPS + LOCAL_APPS
+INSTALLED_APPS: list[str] = (
+    DEFAULT_APPS + THIRD_PARTY_APPS + MY_APPS + WAGTAIL_APPS + LOCAL_APPS
+)
 
 # Disable browser caching so you always see fresh responses locally
 _dev_middleware = list(MAIN_MIDDLEWARE)
@@ -79,9 +72,7 @@ else:
     # ──────────────────────────────────────────────────────────────────────────────
     # DATABASE  (PostgreSQL via DATABASE_URL_LOCAL)
     # ──────────────────────────────────────────────────────────────────────────────
-    _db_url = urlparse(
-        require_env("DATABASE_URL_LOCAL")
-    )
+    _db_url = urlparse(require_env("DATABASE_URL_LOCAL"))
 
     DATABASES = {
         "default": {
@@ -103,3 +94,5 @@ else:
 # ── Logging ───────────────────────────────────────────────────────────────────
 if DEBUG:
     LOGGING["loggers"][""]["level"] = "DEBUG"
+
+RATELIMIT_MIDDLEWARE["DEFAULT_RATE"] = "240/m"

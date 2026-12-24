@@ -18,6 +18,7 @@ from cms.tests.base import CMSBaseTestCase
 
 # ── Shared base for admin view tests ─────────────────────────────────────────
 
+
 class CMSAdminBaseTestCase(CMSBaseTestCase):
     @classmethod
     def setUpClass(cls):
@@ -46,6 +47,7 @@ class CMSAdminBaseTestCase(CMSBaseTestCase):
 
 
 # ── Access Control (IsAdminMixin) ─────────────────────────────────────────────
+
 
 class CMSAccessControlTests(CMSAdminBaseTestCase):
     """Anonymous / regular user / vendor must be denied from every CMS admin view."""
@@ -103,6 +105,7 @@ class CMSAccessControlTests(CMSAdminBaseTestCase):
 
 
 # ── Page CRUD ─────────────────────────────────────────────────────────────────
+
 
 class AdminPageListViewTests(CMSAdminBaseTestCase):
     def setUp(self):
@@ -169,12 +172,15 @@ class AdminPageCreateViewTests(CMSAdminBaseTestCase):
         self.assertEqual(r.status_code, 200)
 
     def test_valid_post_with_seo_fields_saves_them(self):
-        self.client.post(self.url, data=self._payload(
-            slug="seo-page-99",
-            focus_keyword="django cms",
-            meta_title="SEO Title",
-            meta_keywords="cms, django",
-        ))
+        self.client.post(
+            self.url,
+            data=self._payload(
+                slug="seo-page-99",
+                focus_keyword="django cms",
+                meta_title="SEO Title",
+                meta_keywords="cms, django",
+            ),
+        )
         page = Page.objects.get(slug="seo-page-99")
         self.assertEqual(page.focus_keyword, "django cms")
         self.assertEqual(page.meta_title, "SEO Title")
@@ -184,8 +190,10 @@ class AdminPageUpdateViewTests(CMSAdminBaseTestCase):
     def setUp(self):
         self.login_as_admin()
         self.target = Page.objects.create(
-            title="Editable Page", slug="editable-page",
-            content="<p>Old</p>", is_published=False
+            title="Editable Page",
+            slug="editable-page",
+            content="<p>Old</p>",
+            is_published=False,
         )
         self.url = reverse("management:page_edit", kwargs={"pk": self.target.pk})
 
@@ -251,6 +259,7 @@ class AdminPageDeleteViewTests(CMSAdminBaseTestCase):
 
 
 # ── Menu CRUD ─────────────────────────────────────────────────────────────────
+
 
 class AdminMenuListViewTests(CMSAdminBaseTestCase):
     def setUp(self):
@@ -333,14 +342,13 @@ class AdminMenuDeleteViewTests(CMSAdminBaseTestCase):
         self.assertRedirects(r, reverse("management:menu_list"))
 
     def test_cascades_to_menu_items(self):
-        MenuItem.objects.create(
-            menu=self.target, title="Child", url="/child/"
-        )
+        MenuItem.objects.create(menu=self.target, title="Child", url="/child/")
         self.client.post(self.url)
         self.assertFalse(MenuItem.objects.filter(menu=self.target).exists())
 
 
 # ── MenuItem CRUD ─────────────────────────────────────────────────────────────
+
 
 class AdminMenuItemListViewTests(CMSAdminBaseTestCase):
     def setUp(self):
@@ -405,12 +413,15 @@ class AdminMenuItemUpdateViewTests(CMSAdminBaseTestCase):
         self.assertEqual(self.client.get(self.url).status_code, 200)
 
     def test_valid_post_updates_item(self):
-        self.client.post(self.url, data={
-            "menu": self.primary_menu.pk,
-            "title": "Updated Item",
-            "url": "/updated/",
-            "order": 2,
-        })
+        self.client.post(
+            self.url,
+            data={
+                "menu": self.primary_menu.pk,
+                "title": "Updated Item",
+                "url": "/updated/",
+                "order": 2,
+            },
+        )
         self.target.refresh_from_db()
         self.assertEqual(self.target.title, "Updated Item")
 
@@ -437,6 +448,7 @@ class AdminMenuItemDeleteViewTests(CMSAdminBaseTestCase):
 
 
 # ── SiteSetting CRUD ──────────────────────────────────────────────────────────
+
 
 class AdminSiteSettingsListViewTests(CMSAdminBaseTestCase):
     def setUp(self):
@@ -523,5 +535,7 @@ class AdminSiteSettingsDeleteViewTests(CMSAdminBaseTestCase):
         self.assertRedirects(r, reverse("management:settings_list"))
 
     def test_delete_nonexistent_returns_404(self):
-        r = self.client.post(reverse("management:settings_delete", kwargs={"pk": 99999}))
+        r = self.client.post(
+            reverse("management:settings_delete", kwargs={"pk": 99999})
+        )
         self.assertEqual(r.status_code, 404)

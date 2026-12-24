@@ -7,11 +7,10 @@ Shared fixtures for all notification tests.
 from django.test import TestCase
 
 from accounts.models import CustomUser
-from notifications.models import Notification
+from notifications.models import NotificationLog
 
 
 class NotificationBaseTestCase(TestCase):
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -39,12 +38,12 @@ class NotificationBaseTestCase(TestCase):
     @staticmethod
     def make_notification(**kwargs):
         defaults = dict(
-            notification_type=Notification.Type.GENERAL,
+            notification_type=NotificationLog.Type.RESOURCE_UPLOAD,
             recipient_email="recipient@example.com",
             subject="Test Subject",
-            content_text="Plain text body.",
-            content_html="<p>HTML body.</p>",
-            status=Notification.Status.PENDING,
+            message="Plain text body.",
+            html_message="<p>HTML body.</p>",
+            status=NotificationLog.Status.PENDING,
         )
         defaults.update(kwargs)
-        return Notification.objects.create(**defaults)
+        return NotificationLog.objects.create(**defaults)
